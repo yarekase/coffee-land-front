@@ -1,32 +1,110 @@
-# React + TypeScript + Vite
+# 黑金咖啡 BLACK & GOLD
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+咖啡豆專賣平台前端，使用黑色與金黃色作為主視覺。首頁包含固定導覽列、最新商品、特惠商品、購物車與會員操作介面。
 
-Currently, two official plugins are available:
+## 開發環境
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+需求：已安裝 Node.js 與 npm。
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Vite 會在終端機顯示本機開發伺服器網址。
+
+| 指令 | 用途 |
+| --- | --- |
+| `npm run dev` | 啟動開發伺服器 |
+| `npm run build` | TypeScript 檢查並建立正式版檔案 |
+| `npm run lint` | 使用 Oxlint 檢查程式碼 |
+| `npm run preview` | 預覽已建立的正式版檔案 |
+
+## 想修改某個功能時
+
+| 想修改 | 優先查看 |
+| --- | --- |
+| 首頁標題、商品區塊、區塊順序、商品顯示數量 | `src/App.tsx` |
+| 商品名稱、產地、焙度、風味、價格、商品排序 | `src/data/coffees.ts` |
+| 商品卡片排版、插圖、標籤、價格呈現、加入購物車按鈕 | `src/components/CoffeeCard.tsx` |
+| 商品插圖的顏色與 SVG 圖案 | `src/components/CoffeeCard.tsx` 內的 `artworkPalettes`、`CoffeeArtwork` |
+| 導覽列品牌、連結、固定位置、購物車入口 | `src/components/Navbar.tsx` |
+| 登入／註冊按鈕，以及登入後的會員下拉選單 | `src/components/MemberMenu.tsx` |
+| 登入或註冊表單、欄位與錯誤提示 | `src/components/AuthModal.tsx` |
+| 購物車商品、數量、金額與送出訂單介面 | `src/components/CartDrawer.tsx` |
+| 會員資料、訂單紀錄畫面 | `src/components/MemberModal.tsx` |
+| 新增購物車、登入、註冊、下單等狀態與商業邏輯 | `src/context/StoreProvider.tsx` |
+| Context 提供哪些狀態／函式，以及其 TypeScript 型別 | `src/context/storeContext.ts` |
+| 咖啡、會員、購物車、訂單資料的型別 | `src/types/coffee.ts` |
+| localStorage key、示範會員、JSON 讀取方式 | `src/utils/storage.ts` |
+| 頁尾品牌資訊與連結 | `src/components/Footer.tsx` |
+| 整站字型、背景色、全域樣式 | `src/index.css` |
+| 網頁標題、favicon、HTML root 節點 | `index.html` |
+
+## 專案檔案說明
+
+### 根目錄
+
+| 檔案 | 功能 |
+| --- | --- |
+| `README.md` | 專案介紹、開發方式與修改位置索引。 |
+| `package.json` | 專案相依套件與 `dev`、`build`、`lint`、`preview` 指令。 |
+| `package-lock.json` | 鎖定 npm 套件版本；通常透過 npm 指令更新，不手動編輯。 |
+| `index.html` | Vite HTML 頁面入口，設定語言、標題、favicon 與 React 掛載節點。 |
+| `vite.config.ts` | Vite 設定，載入 React 與 Tailwind CSS 外掛。 |
+| `tsconfig.json` | TypeScript 專案設定入口，串接前端與 Node 設定。 |
+| `tsconfig.app.json` | `src/` 前端程式的 TypeScript 編譯檢查設定。 |
+| `tsconfig.node.json` | Vite 設定等 Node.js 環境程式的 TypeScript 設定。 |
+| `.oxlintrc.json` | Oxlint 規則與啟用的檢查外掛。 |
+| `.gitignore` | Git 忽略檔案規則，例如依賴套件或建置輸出。 |
+| `.gitattributes` | Git 對檔案的屬性與換行符號設定。 |
+
+### `src/` 應用程式
+
+| 檔案 | 功能 |
+| --- | --- |
+| `src/main.tsx` | React 啟動入口：載入全域 CSS，將 `App` 掛載到 HTML 的 `#root`。 |
+| `src/App.tsx` | 組合首頁、導覽列、商品區、頁尾、購物車與會員彈窗；也提供 `BrowserRouter` 和 `StoreProvider`。最新商品目前取商品資料前六筆，特惠區取後六筆。 |
+| `src/index.css` | Tailwind CSS 匯入、全站預設背景色、文字色與字型。 |
+| `src/App.css` | Vite 初始範本的樣式，目前商店首頁沒有使用；首頁樣式主要寫在元件的 Tailwind class。 |
+
+### `src/components/` 介面元件
+
+| 檔案 | 功能 |
+| --- | --- |
+| `src/components/Navbar.tsx` | 固定在頁面頂端的導覽列：品牌、咖啡故事／尋找咖啡連結、購物車按鈕、會員選單入口。 |
+| `src/components/CoffeeCard.tsx` | 單張咖啡商品卡：SVG 示意包裝圖、商品資訊、價格與加入購物車按鈕。特惠卡目前在原價上計算示範 9 折。 |
+| `src/components/CartDrawer.tsx` | 購物車側邊抽屜，可調整數量、移除或清空商品，以及模擬建立訂單。 |
+| `src/components/MemberMenu.tsx` | 未登入時顯示登入／註冊；登入後顯示會員名稱、會員資料、訂單紀錄與登出選單。 |
+| `src/components/AuthModal.tsx` | 登入與註冊表單，呼叫商店狀態中的登入／註冊函式。 |
+| `src/components/MemberModal.tsx` | 會員中心彈窗，呈現會員資料或該會員的訂單紀錄。 |
+| `src/components/Footer.tsx` | 頁尾品牌介紹與導覽連結。 |
+
+### `src/context/`、`src/data/`、`src/types/`、`src/utils/`
+
+| 檔案 | 功能 |
+| --- | --- |
+| `src/context/StoreProvider.tsx` | 商店狀態與操作邏輯：會員、登入／註冊、購物車、訂單、彈窗及提示訊息；透過 localStorage 保存示範資料。 |
+| `src/context/storeContext.ts` | 定義 Context 的資料／函式型別，並提供 `useStore()` hook 給元件讀取。新增或修改 Context API 時，需與 `StoreProvider.tsx` 一起更新。 |
+| `src/data/coffees.ts` | 咖啡豆示範商品清單。新增商品或修改商品內容、價格、陳列順序時從這裡著手。 |
+| `src/types/coffee.ts` | `CoffeeBean`、`CartItem`、`MemberUser`、`OrderRecord` 等資料型別。資料欄位變更時同步檢查使用該型別的元件與狀態邏輯。 |
+| `src/utils/storage.ts` | localStorage key、示範會員資料與 JSON 讀取 helper。 |
+
+### 靜態資源
+
+| 路徑 | 功能 |
+| --- | --- |
+| `public/favicon.svg` | 瀏覽器分頁使用的網站圖示。 |
+| `public/icons.svg` | Vite 範本留下的社群／文件 SVG 圖示 sprite，目前未使用。 |
+| `src/assets/hero.png` | Vite 範本留下的示意圖片，目前首頁未使用。 |
+| `src/assets/react.svg`、`src/assets/vite.svg` | React／Vite 範本標誌，目前首頁未使用。 |
+| `dist/` | 執行 `npm run build` 產生的正式版輸出，勿直接修改。 |
+| `node_modules/` | npm 安裝的套件，勿直接修改或提交。 |
+
+## 目前功能與限制
+
+- 首頁的「最新商品」依 `src/data/coffees.ts` 順序顯示前六筆；「特惠商品」顯示後六筆示範商品。
+- 商品圖片是 `CoffeeCard.tsx` 內繪製的 SVG 示意插圖，尚未使用實拍商品照。
+- 購物車、會員與訂單只在前端示範，使用瀏覽器 `localStorage`，沒有串接後端、資料庫或金流。
+- 登入不是正式身分驗證；請勿輸入真實密碼或敏感資料。
+- 導覽列的 `/story` 與 `/coffees` 連結目前尚無對應頁面。新增頁面時，從 `src/App.tsx` 的路由與頁面組合開始處理。
