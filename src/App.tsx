@@ -1,10 +1,11 @@
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import AuthModal from "./components/AuthModal";
 import CartDrawer from "./components/CartDrawer";
 import CoffeeCard from "./components/CoffeeCard";
 import Footer from "./components/Footer";
 import MemberModal from "./components/MemberModal";
 import Navbar from "./components/Navbar";
+import AllCoffeesPage from "./components/AllCoffeesPage";
 import { StoreProvider } from "./context/StoreProvider";
 import { useStore } from "./context/storeContext";
 import { COFFEE_BEANS } from "./data/coffees";
@@ -36,7 +37,9 @@ function CoffeeSection({
             {title}
           </h2>
         </div>
-        <p className="max-w-xl text-sm leading-6 text-white/60">{description}</p>
+        <p className="max-w-xl text-sm leading-6 text-white/60">
+          {description}
+        </p>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
@@ -112,7 +115,12 @@ export default function App() {
   return (
     <BrowserRouter>
       <StoreProvider>
-        <HomePage />
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/story" element={<HomePage />} />
+          <Route path="/coffees" element={<AllCoffeesPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </StoreProvider>
     </BrowserRouter>
   );

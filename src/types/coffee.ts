@@ -10,6 +10,7 @@ export interface CoffeeBean {
   notes: string[];
   weight: string;
   price: number;
+  stock: number;
   description: string;
   badge?: string;
 }

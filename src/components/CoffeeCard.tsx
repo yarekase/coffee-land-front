@@ -58,7 +58,14 @@ function CoffeeArtwork({
           strokeLinecap="round"
           opacity=".6"
         />
-        <ellipse cx="240" cy="304" rx="107" ry="17" fill="#000000" opacity=".3" />
+        <ellipse
+          cx="240"
+          cy="304"
+          rx="107"
+          ry="17"
+          fill="#000000"
+          opacity=".3"
+        />
         <path
           d="m174 77 132 0 15 202c-51 15-111 15-162 0l15-202Z"
           fill={palette.bag}
@@ -66,19 +73,9 @@ function CoffeeArtwork({
           strokeWidth="3"
           strokeLinejoin="round"
         />
-        <path
-          d="m174 77 132 0 3 28c-42 10-96 10-138 0l3-28Z"
-          fill="#4A3828"
-        />
+        <path d="m174 77 132 0 3 28c-42 10-96 10-138 0l3-28Z" fill="#4A3828" />
         <path d="M186 121h108v4H186z" fill={palette.accent} opacity=".82" />
-        <rect
-          x="185"
-          y="145"
-          width="110"
-          height="92"
-          rx="3"
-          fill="#17130F"
-        />
+        <rect x="185" y="145" width="110" height="92" rx="3" fill="#17130F" />
         <text
           x="240"
           y="169"
@@ -144,7 +141,7 @@ export default function CoffeeCard({
       <div className="relative overflow-hidden">
         <CoffeeArtwork coffee={coffee} index={index} />
         <span className="absolute left-3 top-3 rounded bg-[#FACC15] px-2.5 py-1 text-[10px] font-black tracking-wide text-black sm:text-xs">
-          {special ? "9 折優惠" : coffee.badge ?? "新鮮上架"}
+          {special ? "9 折優惠" : (coffee.badge ?? "新鮮上架")}
         </span>
       </div>
 
@@ -165,17 +162,24 @@ export default function CoffeeCard({
           {coffee.notes.join("・")}
         </p>
 
-        <div className="mt-4 flex items-center justify-between gap-2">
-          <div className="flex flex-wrap items-baseline gap-x-2">
-            {special && (
-              <span className="text-xs text-white/40 line-through">
-                NT$ {coffee.price}
-              </span>
-            )}
-            <span className="text-sm font-black text-[#FACC15] sm:text-base">
-              NT$ {special ? salePrice : coffee.price}
+        <p className="mt-2 line-clamp-2 min-h-8 text-xs leading-4 text-white/55">
+          {coffee.description}
+        </p>
+
+        <div className="mt-3 flex items-center justify-between text-[11px] text-white/55 sm:text-xs">
+          <span>庫存 {coffee.stock} 件</span>
+          <span>{coffee.weight}</span>
+        </div>
+
+        <div className="mt-3 flex items-center justify-between gap-2">
+          {special && (
+            <span className="text-xs text-white/40 line-through">
+              NT$ {coffee.price}
             </span>
-          </div>
+          )}
+          <span className="text-sm font-black text-[#FACC15] sm:text-base">
+            NT$ {special ? salePrice : coffee.price}
+          </span>
           <button
             type="button"
             onClick={() => addToCart(coffee)}

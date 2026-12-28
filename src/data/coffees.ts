@@ -11,6 +11,7 @@ export const COFFEE_BEANS: CoffeeBean[] = [
     notes: ["白桃", "茉莉花", "檸檬紅茶"],
     weight: "200g",
     price: 420,
+    stock: 18,
     description: "明亮清透的柑橘酸質與細緻白花香氣，尾韻帶著清甜蜂蜜感。",
     badge: "人氣首選",
   },
@@ -24,6 +25,7 @@ export const COFFEE_BEANS: CoffeeBean[] = [
     notes: ["草莓果醬", "百香果", "焦糖"],
     weight: "200g",
     price: 480,
+    stock: 12,
     description: "奔放的熱帶水果甜感，酸甜平衡且口感飽滿多汁。",
     badge: "限量批次",
   },
@@ -37,7 +39,9 @@ export const COFFEE_BEANS: CoffeeBean[] = [
     notes: ["烤榛果", "牛奶巧克力", "甜橙"],
     weight: "200g",
     price: 380,
-    description: "經典中美洲火山土壤風味，溫潤滑順、甜感持久，日常手沖與美式皆宜。",
+    stock: 24,
+    description:
+      "經典中美洲火山土壤風味，溫潤滑順、甜感持久，日常手沖與美式皆宜。",
   },
   {
     id: "costa-rica-tarrazu",
@@ -49,6 +53,7 @@ export const COFFEE_BEANS: CoffeeBean[] = [
     notes: ["黑糖", "熟杏桃", "核桃"],
     weight: "200g",
     price: 450,
+    stock: 16,
     description: "黑蜜發酵帶出濃郁焦糖與蜜糖香甜，醇厚度佳且層次豐富。",
   },
   {
@@ -61,6 +66,7 @@ export const COFFEE_BEANS: CoffeeBean[] = [
     notes: ["黑醋栗", "葡萄柚", "蔗糖"],
     weight: "200g",
     price: 440,
+    stock: 20,
     description: "極具張力的莓果酸香與紮實口感，冰手沖更能展現明亮果韻。",
   },
   {
@@ -73,7 +79,9 @@ export const COFFEE_BEANS: CoffeeBean[] = [
     notes: ["黑巧克力", "雪松", "焦糖奶油"],
     weight: "200g",
     price: 390,
-    description: "厚實濃郁的苦甜巧克力調性，幾乎無酸感，適合喜愛重口感與拿鐵的你。",
+    stock: 30,
+    description:
+      "厚實濃郁的苦甜巧克力調性，幾乎無酸感，適合喜愛重口感與拿鐵的你。",
     badge: "深焙經典",
   },
   {
@@ -86,6 +94,7 @@ export const COFFEE_BEANS: CoffeeBean[] = [
     notes: ["烤杏仁", "可可", "奶油花生"],
     weight: "200g",
     price: 340,
+    stock: 27,
     description: "純淨柔和的堅果與可可香氣，低酸順口，新手與義式配方都百搭。",
   },
   {
@@ -98,7 +107,9 @@ export const COFFEE_BEANS: CoffeeBean[] = [
     notes: ["70%黑巧", "焦糖布丁", "烘烤堅果"],
     weight: "250g",
     price: 360,
-    description: "專為濃縮與拿鐵設計的招牌黑金配方，油脂豐富、奶香與咖啡香完美融合。",
+    stock: 22,
+    description:
+      "專為濃縮與拿鐵設計的招牌黑金配方，油脂豐富、奶香與咖啡香完美融合。",
     badge: "店長推薦",
   },
 ];
