@@ -30,14 +30,14 @@ function CoffeeSection({
     <section className="py-10 sm:py-14">
       <div className="mb-6 flex flex-col gap-2 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-black tracking-[0.28em] text-[#FACC15]">
+          <p className="text-xs font-black tracking-[0.28em] text-[#3B2418]/60">
             {eyebrow}
           </p>
-          <h2 className="mt-2 text-2xl font-black text-white sm:text-3xl">
+          <h2 className="mt-2 text-2xl font-black text-[#3B2418] sm:text-3xl">
             {title}
           </h2>
         </div>
-        <p className="max-w-xl text-sm leading-6 text-white/60">
+        <p className="max-w-xl text-sm leading-6 text-[#3B2418]/70">
           {description}
         </p>
       </div>
@@ -60,23 +60,23 @@ function HomePage() {
   const { toastMessage } = useStore();
 
   return (
-    <div className="min-h-screen bg-[#0B0B0B] text-white">
+    <div className="min-h-screen bg-[#F5F0E6] text-[#3B2418]">
       <Navbar />
 
       <main className="mx-auto max-w-6xl px-4 pb-12 pt-32 sm:px-6 sm:pb-16 sm:pt-24">
-        <div className="mb-3 flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#FACC15]">
-          <span className="h-px w-8 bg-[#FACC15]" />
+        <div className="mb-3 flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#3B2418]/70">
+          <span className="h-px w-8 bg-[#3B2418]/70" />
           BLACK &amp; GOLD COFFEE
         </div>
-        <h1 className="max-w-3xl text-3xl font-black leading-tight text-white sm:text-5xl">
+        <h1 className="max-w-3xl text-3xl font-black leading-tight text-[#3B2418] sm:text-5xl">
           把日常的每一杯，
-          <span className="text-[#FACC15]">留給好咖啡。</span>
+          <span className="text-[#3B2418]">留給好咖啡。</span>
         </h1>
-        <p className="mt-4 max-w-2xl text-sm leading-7 text-white/65 sm:text-base">
+        <p className="mt-4 max-w-2xl text-sm leading-7 text-[#3B2418]/80 sm:text-base">
           從世界各地挑選風味鮮明的咖啡豆，找到今天最想喝的那一杯。
         </p>
 
-        <div className="mt-4 divide-y divide-[#FACC15]/20">
+        <div className="mt-4 divide-y divide-[#3B2418]/15">
           <CoffeeSection
             eyebrow="FRESHLY ROASTED"
             title="最新商品"
@@ -102,7 +102,7 @@ function HomePage() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 left-1/2 z-[60] -translate-x-1/2 rounded-md border border-[#FACC15] bg-[#161616] px-5 py-3 text-sm font-bold text-white shadow-xl"
+          className="fixed bottom-5 left-1/2 z-[60] -translate-x-1/2 rounded-md bg-[#3B2418] px-5 py-3 text-sm font-bold text-white shadow-xl"
         >
           {toastMessage}
         </div>

@@ -21,27 +21,27 @@ export default function MemberModal() {
     >
       <div className="fixed inset-0" onClick={closeMemberModal} />
 
-      <div className="relative z-10 w-full max-w-lg rounded-lg bg-[#0B0B0B] border-2 border-[#FACC15] overflow-hidden shadow-2xl">
-        <div className="bg-[#FACC15] text-black px-5 py-4 flex items-center justify-between">
+      <div className="relative z-10 w-full max-w-lg rounded-lg bg-[#F5F0E6] border border-[#3B2418]/20 text-[#3B2418] overflow-hidden shadow-2xl">
+        <div className="bg-[#F5F0E6] text-[#3B2418] px-5 py-4 flex items-center justify-between">
           <h2 className="text-lg font-black">會員中心 — {currentUser.name}</h2>
           <button
             type="button"
             onClick={closeMemberModal}
             aria-label="關閉視窗"
-            className="w-8 h-8 rounded bg-black text-white font-bold flex items-center justify-center hover:bg-black/80 cursor-pointer"
+            className="w-8 h-8 rounded bg-[#3B2418] text-white font-bold flex items-center justify-center hover:bg-[#3B2418]/85 cursor-pointer"
           >
             ✕
           </button>
         </div>
 
-        <div className="grid grid-cols-2 border-b border-white/15 bg-[#141414]">
+        <div className="grid grid-cols-2 border-y border-[#3B2418]/15 bg-[#F5F0E6]">
           <button
             type="button"
             onClick={() => openMemberModal("profile")}
             className={`py-3 text-sm font-bold transition-colors cursor-pointer ${
               memberModalTab === "profile"
-                ? "bg-[#0B0B0B] text-[#FACC15] border-b-2 border-[#FACC15]"
-                : "text-white/70 hover:text-white"
+                ? "bg-[#3B2418] text-white"
+                : "text-[#3B2418]/65 hover:text-[#3B2418]"
             }`}
           >
             會員資料
@@ -51,8 +51,8 @@ export default function MemberModal() {
             onClick={() => openMemberModal("orders")}
             className={`py-3 text-sm font-bold transition-colors cursor-pointer ${
               memberModalTab === "orders"
-                ? "bg-[#0B0B0B] text-[#FACC15] border-b-2 border-[#FACC15]"
-                : "text-white/70 hover:text-white"
+                ? "bg-[#3B2418] text-white"
+                : "text-[#3B2418]/65 hover:text-[#3B2418]"
             }`}
           >
             訂單紀錄 ({orders.length})
@@ -62,29 +62,29 @@ export default function MemberModal() {
         <div className="p-6 max-h-[65vh] overflow-y-auto">
           {memberModalTab === "profile" ? (
             <div className="space-y-4">
-              <div className="p-4 rounded bg-[#161616] border border-white/15 space-y-2">
+              <div className="p-4 rounded bg-[#F5F0E6] border border-[#3B2418]/15 space-y-2">
                 <div>
-                  <span className="text-xs font-bold text-[#FACC15]">會員名稱</span>
-                  <p className="text-base font-bold text-white">{currentUser.name}</p>
+                  <span className="text-xs font-bold text-[#3B2418]/65">會員名稱</span>
+                  <p className="text-base font-bold text-[#3B2418]">{currentUser.name}</p>
                 </div>
                 <div>
-                  <span className="text-xs font-bold text-[#FACC15]">電子信箱</span>
-                  <p className="text-base font-bold text-white">{currentUser.email}</p>
+                  <span className="text-xs font-bold text-[#3B2418]/65">電子信箱</span>
+                  <p className="text-base font-bold text-[#3B2418]">{currentUser.email}</p>
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={logout}
-                className="w-full py-2.5 rounded border border-[#FACC15] text-[#FACC15] font-bold hover:bg-[#FACC15] hover:text-black transition-colors cursor-pointer"
+                className="w-full py-2.5 rounded bg-[#3B2418] text-white font-bold hover:bg-[#3B2418]/85 transition-colors cursor-pointer"
               >
                 登出帳號
               </button>
             </div>
           ) : orders.length === 0 ? (
             <div className="text-center py-8">
-              <p className="text-white font-bold">目前尚無訂單紀錄</p>
-              <p className="text-sm text-white/60 mt-1">
+              <p className="text-[#3B2418] font-bold">目前尚無訂單紀錄</p>
+              <p className="text-sm text-[#3B2418]/65 mt-1">
                 挑選喜歡的咖啡豆並送出訂單後，紀錄會顯示在這裡。
               </p>
             </div>
@@ -93,13 +93,13 @@ export default function MemberModal() {
               {orders.map((order) => (
                 <div
                   key={order.id}
-                  className="p-4 rounded bg-[#161616] border border-[#FACC15]/50 space-y-2"
+                  className="p-4 rounded bg-[#F5F0E6] border border-[#3B2418]/15 space-y-2"
                 >
-                  <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                    <span className="font-black text-[#FACC15]">{order.id}</span>
-                    <span className="text-xs text-white/70">{order.createdAt}</span>
+                  <div className="flex items-center justify-between border-b border-[#3B2418]/15 pb-2">
+                    <span className="font-black text-[#3B2418]">{order.id}</span>
+                    <span className="text-xs text-[#3B2418]/65">{order.createdAt}</span>
                   </div>
-                  <ul className="space-y-1 text-sm text-white">
+                  <ul className="space-y-1 text-sm text-[#3B2418]">
                     {order.items.map((item) => (
                       <li
                         key={item.coffee.id}
@@ -112,9 +112,9 @@ export default function MemberModal() {
                       </li>
                     ))}
                   </ul>
-                  <div className="pt-2 border-t border-white/10 flex items-center justify-between font-black">
-                    <span className="text-white">訂單總計</span>
-                    <span className="text-[#FACC15]">NT$ {order.totalPrice}</span>
+                  <div className="pt-2 border-t border-[#3B2418]/15 flex items-center justify-between font-black">
+                    <span className="text-[#3B2418]">訂單總計</span>
+                    <span className="text-[#3B2418]">NT$ {order.totalPrice}</span>
                   </div>
                 </div>
               ))}

@@ -9,26 +9,26 @@ export default function Navbar() {
     [
       "px-4 py-2 text-sm sm:text-base font-bold tracking-wide rounded transition-colors whitespace-nowrap",
       isActive
-        ? "bg-[#FACC15] text-black"
-        : "text-white hover:bg-white/10 hover:text-[#FACC15]",
+        ? "bg-[#F5F0E6] text-[#3B2418]"
+        : "text-white hover:bg-[#F5F0E6]/10",
     ].join(" ");
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-[#0B0B0B] border-b-2 border-[#FACC15]">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-[#3B2418]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
         {/* 左邊：網站名稱 */}
         <Link
-          to="/story"
+          to="/"
           className="flex items-center gap-2.5 shrink-0 group focus:outline-none"
         >
-          <span className="w-8 h-8 rounded bg-[#FACC15] text-black flex items-center justify-center font-black text-base tracking-tighter group-hover:bg-white transition-colors">
+          <span className="w-8 h-8 rounded bg-[#F5F0E6] text-[#3B2418] flex items-center justify-center font-black text-base tracking-tighter group-hover:bg-[#F5F0E6]/90 transition-colors">
             豆
           </span>
           <div className="leading-tight">
-            <span className="block text-base sm:text-lg font-black text-white tracking-wider group-hover:text-[#FACC15] transition-colors">
+            <span className="block text-base sm:text-lg font-black text-white tracking-wider">
               黑金咖啡
             </span>
-            <span className="hidden md:block text-[10px] font-bold tracking-[0.2em] text-[#FACC15]">
+            <span className="hidden md:block text-[10px] font-bold tracking-[0.2em] text-white/75">
               BLACK &amp; GOLD
             </span>
           </div>
@@ -37,7 +37,7 @@ export default function Navbar() {
         {/* 中間：兩個分頁（咖啡故事、尋找咖啡） */}
         <nav
           aria-label="主導覽頁籤"
-          className="hidden sm:flex items-center gap-2 bg-[#161616] p-1 rounded-md border border-[#FACC15]/40"
+          className="hidden sm:flex items-center gap-2"
         >
           <NavLink to="/story" className={navLinkClass}>
             咖啡故事
@@ -53,7 +53,7 @@ export default function Navbar() {
             type="button"
             onClick={openCart}
             aria-label="開啟購物車"
-            className="relative p-2 rounded border border-[#FACC15]/60 text-white hover:bg-[#FACC15] hover:text-black transition-colors cursor-pointer"
+            className="relative p-2 rounded text-white hover:bg-[#F5F0E6] hover:text-[#3B2418] transition-colors cursor-pointer"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -70,7 +70,7 @@ export default function Navbar() {
               />
             </svg>
             {cartCount > 0 && (
-              <span className="absolute -top-2 -right-2 min-w-5 h-5 px-1 rounded-full bg-[#FACC15] text-black text-xs font-black flex items-center justify-center border border-black">
+              <span className="absolute -top-2 -right-2 min-w-5 h-5 px-1 rounded-full bg-[#F5F0E6] text-[#3B2418] text-xs font-black flex items-center justify-center">
                 {cartCount}
               </span>
             )}
@@ -83,7 +83,7 @@ export default function Navbar() {
       {/* 手機版頁籤列 */}
       <nav
         aria-label="手機版導覽頁籤"
-        className="sm:hidden flex items-center justify-center gap-2 px-4 py-2 bg-[#141414] border-t border-white/15"
+        className="sm:hidden flex items-center justify-center gap-2 px-4 py-2 bg-[#3B2418]"
       >
         <NavLink to="/story" className={navLinkClass}>
           咖啡故事

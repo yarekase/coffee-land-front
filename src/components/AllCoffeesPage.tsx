@@ -84,12 +84,12 @@ export default function AllCoffeesPage() {
           .find((item) => item.value === activeFilter)?.label ?? "所有咖啡");
 
   return (
-    <div className="min-h-screen bg-[#0B0B0B] text-white">
+    <div className="min-h-screen bg-[#F5F0E6] text-[#3B2418]">
       <Navbar />
 
       <main className="mx-auto max-w-7xl px-4 pb-16 pt-32 sm:px-6 lg:pt-24">
         <div className="mb-8">
-          <p className="text-xs font-black tracking-[0.28em] text-[#FACC15]">
+          <p className="text-xs font-black tracking-[0.28em] text-[#3B2418]/65">
             COFFEE COLLECTION
           </p>
           <h1 className="mt-2 text-3xl font-black sm:text-4xl">尋找咖啡</h1>
@@ -97,11 +97,11 @@ export default function AllCoffeesPage() {
 
         <div className="flex flex-col gap-6 lg:flex-row">
           <aside className="shrink-0 lg:w-56">
-            <div className="sticky top-24 overflow-hidden rounded-lg border border-[#FACC15]/25 bg-[#141414]">
+            <div className="sticky top-24 overflow-hidden rounded-lg border border-[#3B2418]/20 bg-[#F5F0E6]">
               <button
                 type="button"
                 onClick={() => setActiveFilter("all")}
-                className={`w-full border-b border-white/10 px-5 py-4 text-left text-sm font-black transition-colors ${activeFilter === "all" ? "bg-[#FACC15] text-black" : "hover:bg-white/5 hover:text-[#FACC15]"}`}
+                className={`w-full border-b border-[#3B2418]/15 px-5 py-4 text-left text-sm font-black transition-colors ${activeFilter === "all" ? "bg-[#3B2418] text-white" : "hover:bg-[#3B2418]/5"}`}
               >
                 所有咖啡
               </button>
@@ -112,13 +112,13 @@ export default function AllCoffeesPage() {
                 return (
                   <div
                     key={groupName}
-                    className="border-b border-white/10 last:border-b-0"
+                    className="border-b border-[#3B2418]/15 last:border-b-0"
                   >
                     <button
                       type="button"
                       onClick={() => toggleGroup(groupName)}
                       aria-expanded={isExpanded}
-                      className="flex w-full items-center justify-between px-5 py-4 text-left text-sm font-black text-[#FACC15] transition-colors hover:bg-white/5"
+                      className="flex w-full items-center justify-between px-5 py-4 text-left text-sm font-black text-[#3B2418] transition-colors hover:bg-[#3B2418]/5"
                     >
                       <span>{groupName}</span>
                       <svg
@@ -144,7 +144,7 @@ export default function AllCoffeesPage() {
                             key={item.value}
                             type="button"
                             onClick={() => setActiveFilter(item.value)}
-                            className={`w-full rounded px-3 py-2.5 text-left text-sm transition-colors ${activeFilter === item.value ? "bg-white/10 text-[#FACC15]" : "text-white/70 hover:bg-white/5 hover:text-white"}`}
+                            className={`w-full rounded px-3 py-2.5 text-left text-sm transition-colors ${activeFilter === item.value ? "bg-[#3B2418] text-white" : "text-[#3B2418]/75 hover:bg-[#3B2418]/5 hover:text-[#3B2418]"}`}
                           >
                             {item.label}
                           </button>
@@ -158,14 +158,14 @@ export default function AllCoffeesPage() {
           </aside>
 
           <section className="min-w-0 flex-1">
-            <div className="mb-5 flex items-end justify-between border-b border-white/10 pb-4">
+            <div className="mb-5 flex items-end justify-between border-b border-[#3B2418]/15 pb-4">
               <div>
-                <p className="text-xs font-bold text-white/45">目前分類</p>
-                <h2 className="mt-1 text-xl font-black text-[#FACC15]">
+                <p className="text-xs font-bold text-[#3B2418]/55">目前分類</p>
+                <h2 className="mt-1 text-xl font-black text-[#3B2418]">
                   {activeLabel}
                 </h2>
               </div>
-              <p className="text-sm text-white/50">
+              <p className="text-sm text-[#3B2418]/60">
                 共 {filteredCoffees.length} 款
               </p>
             </div>
@@ -188,7 +188,7 @@ export default function AllCoffeesPage() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 left-1/2 z-60 -translate-x-1/2 rounded-md border border-[#FACC15] bg-[#161616] px-5 py-3 text-sm font-bold text-white shadow-xl"
+          className="fixed bottom-5 left-1/2 z-60 -translate-x-1/2 rounded-md bg-[#3B2418] px-5 py-3 text-sm font-bold text-white shadow-xl"
         >
           {toastMessage}
         </div>

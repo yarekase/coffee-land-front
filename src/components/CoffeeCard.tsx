@@ -137,54 +137,54 @@ export default function CoffeeCard({
   const salePrice = Math.round(coffee.price * 0.9);
 
   return (
-    <article className="group overflow-hidden rounded-lg border border-white/10 bg-[#141414] transition-colors hover:border-[#FACC15]/60">
+    <article className="group overflow-hidden rounded-lg border border-[#3B2418]/15 bg-[#F5F0E6] transition-colors hover:border-[#3B2418]/45">
       <div className="relative overflow-hidden">
         <CoffeeArtwork coffee={coffee} index={index} />
-        <span className="absolute left-3 top-3 rounded bg-[#FACC15] px-2.5 py-1 text-[10px] font-black tracking-wide text-black sm:text-xs">
+        <span className="absolute left-3 top-3 rounded bg-[#F5F0E6] px-2.5 py-1 text-[10px] font-black tracking-wide text-[#3B2418] sm:text-xs">
           {special ? "9 折優惠" : (coffee.badge ?? "新鮮上架")}
         </span>
       </div>
 
       <div className="p-3 sm:p-4">
         <div className="flex flex-wrap gap-1.5 text-[10px] font-bold sm:text-xs">
-          <span className="rounded bg-white/10 px-2 py-1 text-white/75">
+          <span className="rounded bg-[#3B2418]/5 px-2 py-1 text-[#3B2418]/75">
             {coffee.origin}
           </span>
-          <span className="rounded bg-white/10 px-2 py-1 text-[#FACC15]">
+          <span className="rounded bg-[#3B2418]/5 px-2 py-1 text-[#3B2418]">
             {coffee.roast}
           </span>
         </div>
 
-        <h3 className="mt-3 min-h-10 text-sm font-black leading-5 text-white sm:text-base">
+        <h3 className="mt-3 min-h-10 text-sm font-black leading-5 text-[#3B2418] sm:text-base">
           {coffee.name}
         </h3>
-        <p className="mt-1 truncate text-xs text-white/50">
+        <p className="mt-1 truncate text-xs text-[#3B2418]/60">
           {coffee.notes.join("・")}
         </p>
 
-        <p className="mt-2 line-clamp-2 min-h-8 text-xs leading-4 text-white/55">
+        <p className="mt-2 line-clamp-2 min-h-8 text-xs leading-4 text-[#3B2418]/70">
           {coffee.description}
         </p>
 
-        <div className="mt-3 flex items-center justify-between text-[11px] text-white/55 sm:text-xs">
+        <div className="mt-3 flex items-center justify-between text-[11px] text-[#3B2418]/60 sm:text-xs">
           <span>庫存 {coffee.stock} 件</span>
           <span>{coffee.weight}</span>
         </div>
 
         <div className="mt-3 flex items-center justify-between gap-2">
           {special && (
-            <span className="text-xs text-white/40 line-through">
+            <span className="text-xs text-[#3B2418]/45 line-through">
               NT$ {coffee.price}
             </span>
           )}
-          <span className="text-sm font-black text-[#FACC15] sm:text-base">
+          <span className="text-sm font-black text-[#3B2418] sm:text-base">
             NT$ {special ? salePrice : coffee.price}
           </span>
           <button
             type="button"
             onClick={() => addToCart(coffee)}
             aria-label={`將${coffee.name}加入購物車`}
-            className="shrink-0 rounded bg-[#FACC15] px-2.5 py-2 text-xs font-black text-black transition-colors hover:bg-[#FDE047] sm:px-3"
+            className="shrink-0 rounded bg-[#3B2418] px-2.5 py-2 text-xs font-black text-white transition-colors hover:bg-[#3B2418]/85 sm:px-3"
           >
             加入
           </button>

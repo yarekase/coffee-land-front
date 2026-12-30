@@ -1,3 +1,10 @@
+/**
+ * 會員選單元件，根據使用者登入狀態顯示不同的按鈕和選單。
+ * - 若使用者未登入，顯示「登入」和「註冊」按鈕。
+ * - 若使用者已登入，顯示使用者名稱按鈕，點擊後展開下拉選單，包含「會員資料」、「訂單紀錄」和「登出」選項。
+ * - 點擊下拉選單外部或按下 Esc 鍵時，關閉下拉選單。
+ */
+
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "../context/storeContext";
 
@@ -34,14 +41,14 @@ export default function MemberMenu() {
         <button
           type="button"
           onClick={() => openAuthModal("login")}
-          className="px-3 py-1.5 sm:px-4 sm:py-2 rounded border border-white text-white text-sm font-bold hover:bg-white hover:text-black transition-colors cursor-pointer"
+          className="px-3 py-1.5 sm:px-4 sm:py-2 rounded text-white text-sm font-bold hover:bg-[#F5F0E6]/10 transition-colors cursor-pointer"
         >
           登入
         </button>
         <button
           type="button"
           onClick={() => openAuthModal("register")}
-          className="px-3 py-1.5 sm:px-4 sm:py-2 rounded bg-[#FACC15] text-black text-sm font-black hover:bg-[#FDE047] transition-colors cursor-pointer"
+          className="px-3 py-1.5 sm:px-4 sm:py-2 rounded bg-[#F5F0E6] text-[#3B2418] text-sm font-black hover:bg-[#F5F0E6]/90 transition-colors cursor-pointer"
         >
           註冊
         </button>
@@ -56,7 +63,7 @@ export default function MemberMenu() {
         onClick={() => setDropdownOpen((prev) => !prev)}
         aria-expanded={dropdownOpen}
         aria-haspopup="menu"
-        className="flex items-center gap-1.5 px-3 py-2 rounded bg-[#FACC15] text-black font-bold text-sm hover:bg-[#FDE047] transition-colors cursor-pointer max-w-[160px]"
+        className="flex items-center gap-1.5 px-3 py-2 rounded bg-[#F5F0E6] text-[#3B2418] font-bold text-sm hover:bg-[#F5F0E6]/90 transition-colors cursor-pointer max-w-[160px]"
       >
         <span className="truncate">{currentUser.name}</span>
         <svg
@@ -69,18 +76,22 @@ export default function MemberMenu() {
           stroke="currentColor"
           strokeWidth={2.5}
         >
-          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M19 9l-7 7-7-7"
+          />
         </svg>
       </button>
 
       {dropdownOpen && (
         <div
           role="menu"
-          className="absolute right-0 mt-2 w-48 rounded-md bg-[#111111] border-2 border-[#FACC15] shadow-xl py-1 overflow-hidden"
+          className="absolute right-0 mt-2 w-48 rounded-md bg-[#F5F0E6] border border-[#3B2418]/20 text-[#3B2418] shadow-xl py-1 overflow-hidden"
         >
-          <div className="px-4 py-2 border-b border-white/15 bg-[#FACC15]/10">
-            <p className="text-xs text-[#FACC15] font-bold">已登入會員</p>
-            <p className="text-sm font-bold text-white truncate">
+          <div className="px-4 py-2 border-b border-[#3B2418]/15">
+            <p className="text-xs text-[#3B2418]/65 font-bold">已登入會員</p>
+            <p className="text-sm font-bold text-[#3B2418] truncate">
               {currentUser.name}
             </p>
           </div>
@@ -91,7 +102,7 @@ export default function MemberMenu() {
               setDropdownOpen(false);
               openMemberModal("profile");
             }}
-            className="w-full text-left px-4 py-2.5 text-sm text-white hover:bg-[#FACC15] hover:text-black font-medium transition-colors cursor-pointer"
+            className="w-full text-left px-4 py-2.5 text-sm text-[#3B2418] hover:bg-[#3B2418]/5 font-medium transition-colors cursor-pointer"
           >
             會員資料
           </button>
@@ -102,11 +113,11 @@ export default function MemberMenu() {
               setDropdownOpen(false);
               openMemberModal("orders");
             }}
-            className="w-full text-left px-4 py-2.5 text-sm text-white hover:bg-[#FACC15] hover:text-black font-medium transition-colors cursor-pointer"
+            className="w-full text-left px-4 py-2.5 text-sm text-[#3B2418] hover:bg-[#3B2418]/5 font-medium transition-colors cursor-pointer"
           >
             訂單紀錄
           </button>
-          <div className="border-t border-white/15 my-1" />
+          <div className="border-t border-[#3B2418]/15 my-1" />
           <button
             type="button"
             role="menuitem"
@@ -114,7 +125,7 @@ export default function MemberMenu() {
               setDropdownOpen(false);
               logout();
             }}
-            className="w-full text-left px-4 py-2.5 text-sm text-[#FACC15] hover:bg-[#FACC15] hover:text-black font-bold transition-colors cursor-pointer"
+            className="w-full text-left px-4 py-2.5 text-sm text-[#3B2418] hover:bg-[#3B2418]/5 font-bold transition-colors cursor-pointer"
           >
             登出
           </button>
