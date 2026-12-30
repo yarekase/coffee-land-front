@@ -20,7 +20,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     readJson<OrderRecord[]>(STORAGE_KEYS.orders, []),
   );
 
-  const [isCartOpen, setIsCartOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<AuthModalMode>(null);
   const [memberModalTab, setMemberModalTab] = useState<MemberModalTab>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -145,31 +144,34 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [cartItems],
   );
 
-  const cartTotal = useMemo(
-    () => cartItems.reduce((sum, item) => sum + item.coffee.price * item.quantity, 0),
-    [cartItems],
-  );
-
-  const placeOrder = useCallback(() => {
-    if (cartItems.length === 0) return { ok: false, message: "購物車目前是空的。" };
+  const placeOrder = useCallback((coffeeIds: string[]) => {
+    const selectedItems = cartItems.filter((item) =>
+      coffeeIds.includes(item.coffee.id),
+    );
+    if (selectedItems.length === 0)
+      return { ok: false, message: "請先選擇要結帳的商品。" };
     if (!currentUser) {
-      setIsCartOpen(false);
       setAuthModalMode("login");
       return { ok: false, message: "請先登入會員後再送出訂單。" };
     }
+    const selectedIds = new Set(selectedItems.map((item) => item.coffee.id));
     const newOrder: OrderRecord = {
       id: `ORD-${Date.now().toString().slice(-6)}`,
       createdAt: new Date().toLocaleString("zh-TW"),
-      items: cartItems,
-      totalPrice: cartTotal,
+      items: selectedItems,
+      totalPrice: selectedItems.reduce(
+        (sum, item) => sum + item.coffee.price * item.quantity,
+        0,
+      ),
       memberEmail: currentUser.email,
     };
     setOrders((prev) => [newOrder, ...prev]);
-    setCartItems([]);
-    setIsCartOpen(false);
+    setCartItems((prev) =>
+      prev.filter((item) => !selectedIds.has(item.coffee.id)),
+    );
     showToast(`訂單 ${newOrder.id} 已成立！感謝您的購買`);
     return { ok: true, message: "訂單建立成功" };
-  }, [cartItems, cartTotal, currentUser, showToast]);
+  }, [cartItems, currentUser, showToast]);
 
   const userOrders = useMemo(
     () => (currentUser ? orders.filter((o) => o.memberEmail === currentUser.email) : []),
@@ -179,11 +181,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       currentUser, login, register, demoLogin, logout,
-      cartItems, cartCount, cartTotal, addToCart, updateQuantity,
+      cartItems, cartCount, addToCart, updateQuantity,
       removeFromCart, clearCart, orders: userOrders, placeOrder,
-      isCartOpen,
-      openCart: () => setIsCartOpen(true),
-      closeCart: () => setIsCartOpen(false),
       authModalMode,
       openAuthModal: (mode: "login" | "register") => setAuthModalMode(mode),
       closeAuthModal: () => setAuthModalMode(null),
@@ -194,9 +193,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }),
     [
       currentUser, login, register, demoLogin, logout,
-      cartItems, cartCount, cartTotal, addToCart, updateQuantity,
+      cartItems, cartCount, addToCart, updateQuantity,
       removeFromCart, clearCart, userOrders, placeOrder,
-      isCartOpen, authModalMode, memberModalTab, toastMessage,
+      authModalMode, memberModalTab, toastMessage,
     ],
   );
 

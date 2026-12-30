@@ -1,0 +1,231 @@
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import AuthModal from "./AuthModal";
+import Footer from "./Footer";
+import MemberModal from "./MemberModal";
+import Navbar from "./Navbar";
+import { useStore } from "../context/storeContext";
+
+export default function CartPage() {
+  const {
+    currentUser,
+    cartItems,
+    removeFromCart,
+    updateQuantity,
+    clearCart,
+    placeOrder,
+    openAuthModal,
+    toastMessage,
+  } = useStore();
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+
+  const selectedItems = useMemo(
+    () => cartItems.filter((item) => selectedIds.has(item.coffee.id)),
+    [cartItems, selectedIds],
+  );
+  const selectedTotal = useMemo(
+    () =>
+      selectedItems.reduce(
+        (total, item) => total + item.coffee.price * item.quantity,
+        0,
+      ),
+    [selectedItems],
+  );
+
+  function toggleSelected(coffeeId: string) {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      if (next.has(coffeeId)) next.delete(coffeeId);
+      else next.add(coffeeId);
+      return next;
+    });
+  }
+
+  function removeItem(coffeeId: string) {
+    removeFromCart(coffeeId);
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      next.delete(coffeeId);
+      return next;
+    });
+  }
+
+  function handleCheckout() {
+    if (selectedItems.length === 0) return;
+    if (!currentUser) {
+      openAuthModal("login");
+      return;
+    }
+    const result = placeOrder(selectedItems.map((item) => item.coffee.id));
+    if (result.ok) setSelectedIds(new Set());
+  }
+
+  function handleClearCart() {
+    clearCart();
+    setSelectedIds(new Set());
+  }
+
+  return (
+    <div className="min-h-screen bg-[#F5F0E6] text-[#3B2418]">
+      <Navbar />
+
+      <main className="mx-auto max-w-6xl px-4 pb-16 pt-32 sm:px-6 lg:pt-24">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-black tracking-[0.28em] text-[#3B2418]/65">
+              YOUR SHOPPING CART
+            </p>
+            <h1 className="mt-2 text-3xl font-black sm:text-4xl">購物車</h1>
+          </div>
+          {cartItems.length > 0 && (
+            <button
+              type="button"
+              onClick={handleClearCart}
+              className="rounded px-3 py-2 text-sm font-bold text-[#3B2418]/70 transition-colors hover:bg-[#3B2418]/5 hover:text-[#3B2418]"
+            >
+              清空購物車
+            </button>
+          )}
+        </div>
+
+        {cartItems.length === 0 ? (
+          <div className="rounded-lg border border-[#3B2418]/15 bg-[#F5F0E6] px-6 py-16 text-center">
+            <p className="text-lg font-bold">購物車目前是空的</p>
+            <p className="mt-2 text-sm text-[#3B2418]/65">
+              前往商品列表，挑選喜歡的咖啡豆。
+            </p>
+            <Link
+              to="/coffees"
+              className="mt-6 inline-flex rounded bg-[#3B2418] px-5 py-3 text-sm font-black text-white transition-colors hover:bg-[#3B2418]/85"
+            >
+              前往尋找咖啡
+            </Link>
+          </div>
+        ) : (
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <section aria-label="購物車商品" className="space-y-4">
+              {cartItems.map(({ coffee, quantity }) => {
+                const isSelected = selectedIds.has(coffee.id);
+
+                return (
+                  <article
+                    key={coffee.id}
+                    className={`rounded-lg border bg-[#F5F0E6] p-4 transition-colors sm:p-5 ${
+                      isSelected
+                        ? "border-[#3B2418]/50"
+                        : "border-[#3B2418]/15"
+                    }`}
+                  >
+                    <div className="flex items-start gap-4">
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => toggleSelected(coffee.id)}
+                        aria-label={`選擇${coffee.name}結帳`}
+                        className="mt-1 h-5 w-5 shrink-0 accent-[#3B2418]"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div>
+                            <span className="inline-block rounded bg-[#3B2418] px-2 py-0.5 text-xs font-black text-white">
+                              {coffee.roast}
+                            </span>
+                            <h2 className="mt-2 font-black">{coffee.name}</h2>
+                            <p className="mt-1 text-sm text-[#3B2418]/65">
+                              {coffee.origin}・{coffee.weight}・NT$ {coffee.price}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removeItem(coffee.id)}
+                            className="text-sm font-bold text-[#3B2418]/60 transition-colors hover:text-[#3B2418]"
+                          >
+                            移除
+                          </button>
+                        </div>
+
+                        <div className="mt-5 flex items-center justify-between border-t border-[#3B2418]/15 pt-4">
+                          <div className="flex items-center gap-3">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                quantity === 1
+                                  ? removeItem(coffee.id)
+                                  : updateQuantity(coffee.id, quantity - 1)
+                              }
+                              aria-label={`減少${coffee.name}數量`}
+                              className="h-8 w-8 rounded bg-[#3B2418] font-bold text-white transition-colors hover:bg-[#3B2418]/85"
+                            >
+                              -
+                            </button>
+                            <span className="min-w-6 text-center font-bold">
+                              {quantity}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateQuantity(coffee.id, quantity + 1)
+                              }
+                              aria-label={`增加${coffee.name}數量`}
+                              className="h-8 w-8 rounded bg-[#3B2418] font-bold text-white transition-colors hover:bg-[#3B2418]/85"
+                            >
+                              +
+                            </button>
+                          </div>
+                          <p className="font-black">
+                            NT$ {coffee.price * quantity}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </section>
+
+            <aside className="self-start rounded-lg border border-[#3B2418]/20 bg-[#F5F0E6] p-5 lg:sticky lg:bottom-6">
+              <h2 className="text-lg font-black">訂單摘要</h2>
+              <div className="mt-4 flex items-center justify-between text-sm">
+                <span className="text-[#3B2418]/65">已選商品</span>
+                <span>{selectedItems.length} 項</span>
+              </div>
+              <div className="mt-4 flex items-center justify-between border-t border-[#3B2418]/15 pt-4">
+                <span className="font-bold">結帳金額</span>
+                <span className="text-xl font-black">
+                  NT$ {selectedTotal}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleCheckout}
+                disabled={selectedItems.length === 0}
+                className="mt-5 w-full rounded bg-[#3B2418] px-4 py-3 font-black text-white transition-colors hover:bg-[#3B2418]/85 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {currentUser ? "結帳" : "登入然後結帳"}
+              </button>
+              {!currentUser && (
+                <p className="mt-3 text-xs leading-5 text-[#3B2418]/60">
+                  結帳前請先登入會員。
+                </p>
+              )}
+            </aside>
+          </div>
+        )}
+      </main>
+
+      <Footer />
+      <AuthModal />
+      <MemberModal />
+
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 left-1/2 z-[60] -translate-x-1/2 rounded-md bg-[#3B2418] px-5 py-3 text-sm font-bold text-white shadow-xl"
+        >
+          {toastMessage}
+        </div>
+      )}
+    </div>
+  );
+}

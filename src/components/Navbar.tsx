@@ -3,7 +3,7 @@ import { useStore } from "../context/storeContext";
 import MemberMenu from "./MemberMenu";
 
 export default function Navbar() {
-  const { cartCount, openCart } = useStore();
+  const { cartCount } = useStore();
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     [
@@ -49,9 +49,8 @@ export default function Navbar() {
 
         {/* 右邊：購物車符號、登入、註冊（或會員名稱下拉選單） */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={openCart}
+          <Link
+            to="/cart"
             aria-label="開啟購物車"
             className="relative p-2 rounded text-white hover:bg-[#F5F0E6] hover:text-[#3B2418] transition-colors cursor-pointer"
           >
@@ -74,7 +73,7 @@ export default function Navbar() {
                 {cartCount}
               </span>
             )}
-          </button>
+          </Link>
 
           <MemberMenu />
         </div>

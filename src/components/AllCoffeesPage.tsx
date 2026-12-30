@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { COFFEE_BEANS } from "../data/coffees";
 import CoffeeCard from "./CoffeeCard";
-import CartDrawer from "./CartDrawer";
 import AuthModal from "./AuthModal";
 import MemberModal from "./MemberModal";
 import Footer from "./Footer";
@@ -180,7 +179,6 @@ export default function AllCoffeesPage() {
       </main>
 
       <Footer />
-      <CartDrawer />
       <AuthModal />
       <MemberModal />
 

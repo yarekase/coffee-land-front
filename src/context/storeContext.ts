@@ -1,30 +1,36 @@
 import { createContext, useContext } from "react";
-import type { CartItem, CoffeeBean, MemberUser, OrderRecord } from "../types/coffee";
+import type {
+  CartItem,
+  CoffeeBean,
+  MemberUser,
+  OrderRecord,
+} from "../types/coffee";
 
 export type AuthModalMode = "login" | "register" | null;
 export type MemberModalTab = "profile" | "orders" | null;
 
 export interface StoreContextValue {
+  // 使用者相關狀態與操作
   currentUser: MemberUser | null;
+  // 使用者登入、註冊、登出功能
   login: (email: string, password: string) => { ok: boolean; message: string };
-  register: (name: string, email: string, password: string) => { ok: boolean; message: string };
+  register: (
+    name: string,
+    email: string,
+    password: string,
+  ) => { ok: boolean; message: string };
   demoLogin: () => void;
   logout: () => void;
 
   cartItems: CartItem[];
   cartCount: number;
-  cartTotal: number;
   addToCart: (coffee: CoffeeBean, qty?: number) => void;
   updateQuantity: (coffeeId: string, quantity: number) => void;
   removeFromCart: (coffeeId: string) => void;
   clearCart: () => void;
 
   orders: OrderRecord[];
-  placeOrder: () => { ok: boolean; message: string };
-
-  isCartOpen: boolean;
-  openCart: () => void;
-  closeCart: () => void;
+  placeOrder: (coffeeIds: string[]) => { ok: boolean; message: string };
 
   authModalMode: AuthModalMode;
   openAuthModal: (mode: "login" | "register") => void;

@@ -1,7 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import AuthModal from "./components/AuthModal";
-import CartDrawer from "./components/CartDrawer";
 import CoffeeCard from "./components/CoffeeCard";
+import CartPage from "./components/CartPage";
 import Footer from "./components/Footer";
 import MemberModal from "./components/MemberModal";
 import Navbar from "./components/Navbar";
@@ -94,7 +94,6 @@ function HomePage() {
       </main>
 
       <Footer />
-      <CartDrawer />
       <AuthModal />
       <MemberModal />
 
@@ -119,6 +118,7 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/story" element={<HomePage />} />
           <Route path="/coffees" element={<AllCoffeesPage />} />
+          <Route path="/cart" element={<CartPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </StoreProvider>

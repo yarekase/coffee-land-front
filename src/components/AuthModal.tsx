@@ -3,17 +3,25 @@ import type { FormEvent } from "react";
 import { useStore } from "../context/storeContext";
 
 export default function AuthModal() {
-  const { authModalMode, openAuthModal, closeAuthModal, login, register, demoLogin } =
-    useStore();
+  const {
+    authModalMode,
+    openAuthModal,
+    closeAuthModal,
+    login,
+    register,
+    demoLogin,
+  } = useStore();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
     setErrorMsg("");
     setPassword("");
+    setConfirmPassword("");
   }, [authModalMode]);
 
   if (!authModalMode) return null;
@@ -23,6 +31,8 @@ export default function AuthModal() {
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setErrorMsg("");
+    if (!isLogin && password !== confirmPassword) return;
+
     const result = isLogin
       ? login(email, password)
       : register(name, email, password);
@@ -30,6 +40,9 @@ export default function AuthModal() {
       setErrorMsg(result.message);
     }
   }
+
+  const passwordMismatch =
+    !isLogin && confirmPassword.length > 0 && password !== confirmPassword;
 
   return (
     <div
@@ -41,15 +54,15 @@ export default function AuthModal() {
       <div className="fixed inset-0" onClick={closeAuthModal} />
 
       <div className="relative z-10 w-full max-w-md rounded-lg bg-[#F5F0E6] border border-[#3B2418]/20 text-[#3B2418] overflow-hidden shadow-2xl">
-        <div className="bg-[#F5F0E6] text-[#3B2418] px-5 py-4 flex items-center justify-between">
+        <div className="bg-[#F5F0E6] text-[#3B2418] px-5 py-4 relative flex items-center justify-center">
           <h2 className="text-lg font-black">
-            {isLogin ? "會員登入" : "註冊新會員"}
+            {isLogin ? "登入會員" : "加入會員"}
           </h2>
           <button
             type="button"
             onClick={closeAuthModal}
             aria-label="關閉視窗"
-            className="w-8 h-8 rounded bg-[#3B2418] text-white font-bold flex items-center justify-center hover:bg-[#3B2418]/85 cursor-pointer"
+            className="absolute right-5 w-8 h-8 rounded bg-[#3B2418] text-white font-bold flex items-center justify-center hover:bg-[#3B2418]/85 cursor-pointer"
           >
             ✕
           </button>
@@ -131,13 +144,49 @@ export default function AuthModal() {
               id="auth-password"
               type="password"
               required
-              minLength={4}
+              minLength={8}
+              maxLength={16}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="至少 4 碼"
+              placeholder="請輸入8-16位英數字元"
               className="w-full px-3.5 py-2.5 rounded bg-[#F5F0E6] border border-[#3B2418]/25 text-[#3B2418] placeholder-[#3B2418]/45 focus:outline-none focus:border-[#3B2418]"
             />
           </div>
+
+          {!isLogin && (
+            <div>
+              <label
+                htmlFor="auth-confirm-password"
+                className="block text-sm font-bold text-[#3B2418] mb-1.5"
+              >
+                確認密碼
+              </label>
+              <input
+                id="auth-confirm-password"
+                type="password"
+                required
+                minLength={8}
+                maxLength={16}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="請再次輸入密碼"
+                aria-invalid={passwordMismatch}
+                aria-describedby={
+                  passwordMismatch ? "password-mismatch" : undefined
+                }
+                className={`w-full px-3.5 py-2.5 rounded bg-[#F5F0E6] border text-[#3B2418] placeholder-[#3B2418]/45 focus:outline-none ${
+                  passwordMismatch
+                    ? "border-red-600 focus:border-red-600"
+                    : "border-[#3B2418]/25 focus:border-[#3B2418]"
+                }`}
+              />
+              {passwordMismatch && (
+                <p id="password-mismatch" className="mt-1 text-xs text-red-600">
+                  與密碼不符
+                </p>
+              )}
+            </div>
+          )}
 
           {errorMsg && (
             <p className="text-sm font-bold text-white bg-[#3B2418] px-3 py-2 rounded">
