@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+/* 設定所有頁面共用的基本閱讀體驗與品牌底色。 */
 @layer base {
   html {
     scroll-behavior: smooth;

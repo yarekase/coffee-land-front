@@ -7,6 +7,7 @@ import Footer from "./Footer";
 import Navbar from "./Navbar";
 import { useStore } from "../context/storeContext";
 
+// 依照商品 ID 建立篩選集合，調整分類時不必修改商品資料本身。
 const handbrewIds = new Set([
   "ethiopia-yirgacheffe",
   "colombia-huila",
@@ -38,11 +39,14 @@ const filters = {
   ],
 } as const;
 
+// 商品列表頁：提供分類篩選，並把商品卡片交給共用的 CoffeeCard 元件顯示。
 export default function AllCoffeesPage() {
+  // activeFilter 是目前選中的條件；expandedGroups 記錄哪些篩選群組已展開。
   const [activeFilter, setActiveFilter] = useState("all");
   const [expandedGroups, setExpandedGroups] = useState<string[]>([]);
   const { toastMessage } = useStore();
 
+  // 展開或收合單一篩選群組，不影響其他群組的開啟狀態。
   const toggleGroup = (groupName: string) => {
     setExpandedGroups((current) =>
       current.includes(groupName)
@@ -51,6 +55,7 @@ export default function AllCoffeesPage() {
     );
   };
 
+  // 只有篩選條件改變時才重新挑選商品，避免每次畫面更新都重算。
   const filteredCoffees = useMemo(() => {
     if (activeFilter === "all") return COFFEE_BEANS;
     if (activeFilter === "handbrew")
@@ -75,6 +80,7 @@ export default function AllCoffeesPage() {
     return COFFEE_BEANS;
   }, [activeFilter]);
 
+  // 將內部篩選值轉換成畫面上給使用者看的分類名稱。
   const activeLabel =
     activeFilter === "all"
       ? "所有咖啡"
@@ -178,6 +184,7 @@ export default function AllCoffeesPage() {
         </div>
       </main>
 
+      {/* 會員彈窗與購物車提示由全域 Store 狀態控制。 */}
       <Footer />
       <AuthModal />
       <MemberModal />

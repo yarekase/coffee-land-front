@@ -1,6 +1,7 @@
 import { createContext, useContext } from "react";
 import type {
   CartItem,
+  CheckoutDetails,
   CoffeeBean,
   MemberUser,
   OrderRecord,
@@ -9,6 +10,7 @@ import type {
 export type AuthModalMode = "login" | "register" | null;
 export type MemberModalTab = "profile" | "orders" | null;
 
+// 列出 Store 對外提供的資料與函式；改變這裡時要同步更新 StoreProvider。
 export interface StoreContextValue {
   // 使用者相關狀態與操作
   currentUser: MemberUser | null;
@@ -30,7 +32,10 @@ export interface StoreContextValue {
   clearCart: () => void;
 
   orders: OrderRecord[];
-  placeOrder: (coffeeIds: string[]) => { ok: boolean; message: string };
+  placeOrder: (
+    coffeeIds: string[],
+    checkoutDetails: CheckoutDetails,
+  ) => { ok: boolean; message: string };
 
   authModalMode: AuthModalMode;
   openAuthModal: (mode: "login" | "register") => void;
@@ -45,6 +50,7 @@ export interface StoreContextValue {
 
 export const StoreContext = createContext<StoreContextValue | null>(null);
 
+// 元件用這個 hook 取得 Store；忘記包在 StoreProvider 時會明確報錯。
 export function useStore(): StoreContextValue {
   const ctx = useContext(StoreContext);
   if (!ctx) {

@@ -12,12 +12,14 @@ export default function AuthModal() {
     demoLogin,
   } = useStore();
 
+  // 表單欄位由 React state 管理，輸入值會同步反映在畫面上。
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
 
+  // 每次切換登入／註冊模式時，清掉舊錯誤與密碼，避免沿用前次輸入。
   useEffect(() => {
     setErrorMsg("");
     setPassword("");
@@ -28,6 +30,7 @@ export default function AuthModal() {
 
   const isLogin = authModalMode === "login";
 
+  // 表單送出時呼叫 Store 中的登入或註冊功能，並顯示回傳的錯誤訊息。
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setErrorMsg("");
@@ -41,6 +44,7 @@ export default function AuthModal() {
     }
   }
 
+  // 只有註冊模式且確認密碼已輸入時，才檢查兩個密碼是否一致。
   const passwordMismatch =
     !isLogin && confirmPassword.length > 0 && password !== confirmPassword;
 
@@ -95,6 +99,7 @@ export default function AuthModal() {
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {/* 名稱與確認密碼只在註冊模式出現；登入只需要信箱和密碼。 */}
           {!isLogin && (
             <div>
               <label

@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import AuthModal from "./AuthModal";
 import Footer from "./Footer";
 import MemberModal from "./MemberModal";
@@ -13,12 +13,17 @@ export default function CartPage() {
     removeFromCart,
     updateQuantity,
     clearCart,
-    placeOrder,
     openAuthModal,
+    authModalMode,
     toastMessage,
   } = useStore();
+  const navigate = useNavigate();
+  // 只存商品 ID，不複製整筆商品資料；金額和商品資訊都從購物車重新取得。
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+  // 用來記住未登入使用者的結帳意圖，登入成功後可自動繼續前往結帳頁。
+  const checkoutAfterLogin = useRef(false);
 
+  // 勾選商品清單與勾選商品的小計，會隨勾選或數量改變而更新。
   const selectedItems = useMemo(
     () => cartItems.filter((item) => selectedIds.has(item.coffee.id)),
     [cartItems, selectedIds],
@@ -32,6 +37,25 @@ export default function CartPage() {
     [selectedItems],
   );
 
+  // 登入成功就接續結帳；若使用者關閉登入視窗，則取消這次的自動前往。
+  useEffect(() => {
+    if (!checkoutAfterLogin.current) return;
+    if (currentUser) {
+      checkoutAfterLogin.current = false;
+      navigate("/checkout", {
+        state: { coffeeIds: selectedItems.map((item) => item.coffee.id) },
+      });
+    } else if (authModalMode === null) {
+      checkoutAfterLogin.current = false;
+    }
+  }, [
+    authModalMode,
+    currentUser,
+    navigate,
+    selectedItems,
+  ]);
+
+  // 複製 Set 後更新，避免直接修改 React 正在使用的舊狀態。
   function toggleSelected(coffeeId: string) {
     setSelectedIds((current) => {
       const next = new Set(current);
@@ -50,14 +74,17 @@ export default function CartPage() {
     });
   }
 
+  // 已登入就帶著勾選商品 ID 前往結帳；未登入先開啟登入視窗。
   function handleCheckout() {
     if (selectedItems.length === 0) return;
     if (!currentUser) {
+      checkoutAfterLogin.current = true;
       openAuthModal("login");
       return;
     }
-    const result = placeOrder(selectedItems.map((item) => item.coffee.id));
-    if (result.ok) setSelectedIds(new Set());
+    navigate("/checkout", {
+      state: { coffeeIds: selectedItems.map((item) => item.coffee.id) },
+    });
   }
 
   function handleClearCart() {
@@ -88,6 +115,7 @@ export default function CartPage() {
           )}
         </div>
 
+        {/* 空購物車顯示返回商品列表的入口；有商品時顯示清單和結帳摘要。 */}
         {cartItems.length === 0 ? (
           <div className="rounded-lg border border-[#3B2418]/15 bg-[#F5F0E6] px-6 py-16 text-center">
             <p className="text-lg font-bold">購物車目前是空的</p>

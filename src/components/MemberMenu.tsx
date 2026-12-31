@@ -11,8 +11,10 @@ import { useStore } from "../context/storeContext";
 export default function MemberMenu() {
   const { currentUser, openAuthModal, openMemberModal, logout } = useStore();
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  // ref 指向下拉選單 DOM，用來判斷點擊是否發生在選單外。
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  // 在選單開啟期間監聽外部點擊和 Esc，並在元件卸載時移除監聽器。
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (

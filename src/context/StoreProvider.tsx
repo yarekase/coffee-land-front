@@ -1,11 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import type { CartItem, CoffeeBean, MemberUser, OrderRecord } from "../types/coffee";
+import type {
+  CartItem,
+  CheckoutDetails,
+  CoffeeBean,
+  MemberUser,
+  OrderRecord,
+} from "../types/coffee";
 import { DEFAULT_DEMO_USER, STORAGE_KEYS, readJson } from "../utils/storage";
 import { StoreContext } from "./storeContext";
 import type { AuthModalMode, MemberModalTab } from "./storeContext";
 
+// 全站共用的資料與操作都集中在這裡，頁面透過 useStore() 讀取或更新。
 export function StoreProvider({ children }: { children: ReactNode }) {
+  // 啟動時先從 localStorage 讀取上次保存的會員、購物車與訂單資料。
   const [users, setUsers] = useState<MemberUser[]>(() => {
     const saved = readJson<MemberUser[]>(STORAGE_KEYS.users, []);
     return saved.length === 0 ? [DEFAULT_DEMO_USER] : saved;
@@ -20,17 +28,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     readJson<OrderRecord[]>(STORAGE_KEYS.orders, []),
   );
 
+  // null 代表對話框關閉；非 null 代表要顯示的登入／註冊或會員頁籤。
   const [authModalMode, setAuthModalMode] = useState<AuthModalMode>(null);
   const [memberModalTab, setMemberModalTab] = useState<MemberModalTab>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
+  // 更新頁面上的短暫提示；重新顯示時先取消上一個計時器。
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
     if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => setToastMessage(null), 2600);
   }, []);
 
+  // 以下 effect 將 React 狀態同步寫入瀏覽器儲存，重新整理後仍可保留資料。
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
   }, [users]);
@@ -51,6 +62,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders));
   }, [orders]);
 
+  // 登入時忽略信箱大小寫，並比對會員清單中的信箱和密碼。
   const login = useCallback(
     (email: string, password: string) => {
       const normalized = email.trim().toLowerCase();
@@ -68,6 +80,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [users, showToast],
   );
 
+  // 註冊前檢查必填欄位與信箱是否重複，再建立新會員並自動登入。
   const register = useCallback(
     (name: string, email: string, password: string) => {
       const trimmedName = name.trim();
@@ -105,6 +118,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     showToast("已登出會員帳號");
   }, [showToast]);
 
+  // 加入已存在的商品時增加數量；新商品則新增一筆購物車項目。
   const addToCart = useCallback(
     (coffee: CoffeeBean, qty = 1) => {
       setCartItems((prev) => {
@@ -139,45 +153,58 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const clearCart = useCallback(() => setCartItems([]), []);
 
+  // Navbar 顯示的是商品總件數，所以要把每項商品的數量加總。
   const cartCount = useMemo(
     () => cartItems.reduce((sum, item) => sum + item.quantity, 0),
     [cartItems],
   );
 
-  const placeOrder = useCallback((coffeeIds: string[]) => {
-    const selectedItems = cartItems.filter((item) =>
-      coffeeIds.includes(item.coffee.id),
-    );
-    if (selectedItems.length === 0)
-      return { ok: false, message: "請先選擇要結帳的商品。" };
-    if (!currentUser) {
-      setAuthModalMode("login");
-      return { ok: false, message: "請先登入會員後再送出訂單。" };
-    }
-    const selectedIds = new Set(selectedItems.map((item) => item.coffee.id));
-    const newOrder: OrderRecord = {
-      id: `ORD-${Date.now().toString().slice(-6)}`,
-      createdAt: new Date().toLocaleString("zh-TW"),
-      items: selectedItems,
-      totalPrice: selectedItems.reduce(
+  // 只從目前購物車找出勾選商品，建立訂單後移除這些商品，其他商品保留。
+  const placeOrder = useCallback(
+    (coffeeIds: string[], checkoutDetails: CheckoutDetails) => {
+      const selectedItems = cartItems.filter((item) =>
+        coffeeIds.includes(item.coffee.id),
+      );
+      if (selectedItems.length === 0)
+        return { ok: false, message: "請先選擇要結帳的商品。" };
+      if (!currentUser) {
+        setAuthModalMode("login");
+        return { ok: false, message: "請先登入會員後再送出訂單。" };
+      }
+
+      const selectedIds = new Set(selectedItems.map((item) => item.coffee.id));
+      const subtotal = selectedItems.reduce(
         (sum, item) => sum + item.coffee.price * item.quantity,
         0,
-      ),
-      memberEmail: currentUser.email,
-    };
-    setOrders((prev) => [newOrder, ...prev]);
-    setCartItems((prev) =>
-      prev.filter((item) => !selectedIds.has(item.coffee.id)),
-    );
-    showToast(`訂單 ${newOrder.id} 已成立！感謝您的購買`);
-    return { ok: true, message: "訂單建立成功" };
-  }, [cartItems, currentUser, showToast]);
+      );
+      const shippingFee = checkoutDetails.deliveryMethod === "宅配" ? 60 : 0;
+      const newOrder: OrderRecord = {
+        ...checkoutDetails,
+        id: `ORD-${Date.now().toString().slice(-6)}`,
+        createdAt: new Date().toLocaleString("zh-TW"),
+        items: selectedItems,
+        subtotal,
+        shippingFee,
+        totalPrice: subtotal + shippingFee,
+        memberEmail: currentUser.email,
+      };
+      setOrders((prev) => [newOrder, ...prev]);
+      setCartItems((prev) =>
+        prev.filter((item) => !selectedIds.has(item.coffee.id)),
+      );
+      showToast(`訂單 ${newOrder.id} 已成立！感謝您的購買`);
+      return { ok: true, message: "訂單建立成功" };
+    },
+    [cartItems, currentUser, showToast],
+  );
 
+  // 會員中心只能看到目前登入會員自己的訂單。
   const userOrders = useMemo(
     () => (currentUser ? orders.filter((o) => o.memberEmail === currentUser.email) : []),
     [orders, currentUser],
   );
 
+  // 將頁面需要的狀態與操作包成 Context，讓子元件都能呼叫。
   const value = useMemo(
     () => ({
       currentUser, login, register, demoLogin, logout,

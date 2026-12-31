@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import AuthModal from "./components/AuthModal";
 import CoffeeCard from "./components/CoffeeCard";
 import CartPage from "./components/CartPage";
+import CheckoutPage from "./components/CheckoutPage";
 import Footer from "./components/Footer";
 import MemberModal from "./components/MemberModal";
 import Navbar from "./components/Navbar";
@@ -10,9 +11,11 @@ import { StoreProvider } from "./context/StoreProvider";
 import { useStore } from "./context/storeContext";
 import { COFFEE_BEANS } from "./data/coffees";
 
+// 首頁只顯示部分商品：最新商品取清單開頭六筆，特惠商品取最後六筆。
 const latestCoffees = COFFEE_BEANS.slice(0, 6);
 const specialCoffees = COFFEE_BEANS.slice(-6);
 
+// 重用同一個商品區塊，讓首頁的最新商品與特惠商品維持一致的排版。
 function CoffeeSection({
   eyebrow,
   title,
@@ -97,6 +100,7 @@ function HomePage() {
       <AuthModal />
       <MemberModal />
 
+      {/* 加入購物車等操作成功後，顯示短暫的全站提示訊息。 */}
       {toastMessage && (
         <div
           role="status"
@@ -112,13 +116,16 @@ function HomePage() {
 
 export default function App() {
   return (
+    // BrowserRouter 負責網址切換；StoreProvider 讓各頁共用購物車與會員狀態。
     <BrowserRouter>
       <StoreProvider>
+        {/* 每個 Route 將網址對應到要顯示的頁面；未知網址回到首頁。 */}
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/story" element={<HomePage />} />
           <Route path="/coffees" element={<AllCoffeesPage />} />
           <Route path="/cart" element={<CartPage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </StoreProvider>

@@ -1,6 +1,7 @@
 import { useStore } from "../context/storeContext";
 import type { CoffeeBean } from "../types/coffee";
 
+// 每張商品插圖輪流使用不同配色，避免商品列表中的包裝圖看起來完全相同。
 const artworkPalettes = [
   { background: "#282316", accent: "#E6BD62", bag: "#DCC794", bean: "#9B6338" },
   { background: "#1E2924", accent: "#A9C58A", bag: "#D6C9A6", bean: "#8D5933" },
@@ -10,6 +11,7 @@ const artworkPalettes = [
   { background: "#222A31", accent: "#87B7BE", bag: "#D7C8A7", bean: "#80563C" },
 ];
 
+// 用 SVG 在瀏覽器繪製咖啡包裝示意圖，不需要另外下載圖片檔。
 function CoffeeArtwork({
   coffee,
   index,
@@ -134,6 +136,7 @@ export default function CoffeeCard({
   special?: boolean;
 }) {
   const { addToCart } = useStore();
+  // 特惠商品採用原價九折；其他商品直接顯示原價。
   const salePrice = Math.round(coffee.price * 0.9);
 
   return (
@@ -180,6 +183,7 @@ export default function CoffeeCard({
           <span className="text-sm font-black text-[#3B2418] sm:text-base">
             NT$ {special ? salePrice : coffee.price}
           </span>
+          {/* 點擊後呼叫全域購物車功能，讓 Navbar 數量也同步更新。 */}
           <button
             type="button"
             onClick={() => addToCart(coffee)}

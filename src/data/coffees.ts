@@ -1,5 +1,6 @@
 import type { CoffeeBean } from "../types/coffee";
 
+// 商店使用的示範商品清單；首頁排序、商品列表與篩選都以這份資料為準。
 export const COFFEE_BEANS: CoffeeBean[] = [
   {
     id: "ethiopia-yirgacheffe",

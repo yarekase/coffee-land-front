@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 
+// 共用頁尾：提供品牌簡介、主要頁面連結和版權年份。
 export default function Footer() {
   return (
     <footer className="bg-[#F5F0E6] border-t border-[#3B2418]/15 text-[#3B2418]">

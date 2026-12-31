@@ -5,6 +5,7 @@ import MemberMenu from "./MemberMenu";
 export default function Navbar() {
   const { cartCount } = useStore();
 
+  // NavLink 會提供 isActive，依目前網址切換目前分頁的樣式。
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     [
       "px-4 py-2 text-sm sm:text-base font-bold tracking-wide rounded transition-colors whitespace-nowrap",
@@ -17,6 +18,7 @@ export default function Navbar() {
     <header className="fixed top-0 left-0 right-0 z-50 bg-[#3B2418]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
         {/* 左邊：網站名稱 */}
+        {/* 購物車數字由共用狀態計算，連結則前往整頁購物車。 */}
         <Link
           to="/"
           className="flex items-center gap-2.5 shrink-0 group focus:outline-none"

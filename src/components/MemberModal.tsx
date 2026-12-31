@@ -1,5 +1,6 @@
 import { useStore } from "../context/storeContext";
 
+// 顯示目前會員的個人資料，或只屬於該會員的訂單清單。
 export default function MemberModal() {
   const {
     currentUser,
@@ -10,6 +11,7 @@ export default function MemberModal() {
     logout,
   } = useStore();
 
+  // 關閉視窗或沒有登入會員時，不 render 會員中心。
   if (!memberModalTab || !currentUser) return null;
 
   return (
@@ -60,6 +62,7 @@ export default function MemberModal() {
         </div>
 
         <div className="p-6 max-h-[65vh] overflow-y-auto">
+          {/* 根據目前頁籤切換會員資料與訂單紀錄內容。 */}
           {memberModalTab === "profile" ? (
             <div className="space-y-4">
               <div className="p-4 rounded bg-[#F5F0E6] border border-[#3B2418]/15 space-y-2">
