@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useStore } from "../context/storeContext";
 import type { CoffeeBean } from "../types/coffee";
 
@@ -136,8 +137,17 @@ export default function CoffeeCard({
   special?: boolean;
 }) {
   const { addToCart } = useStore();
+  // 使用者在同一款咖啡豆的不同重量間切換時，價格會跟著規格更新。
+  const [selectedVariantId, setSelectedVariantId] = useState(
+    coffee.variants[0]?.id ?? "",
+  );
+  const selectedVariant =
+    coffee.variants.find((variant) => variant.id === selectedVariantId) ??
+    coffee.variants[0];
+  if (!selectedVariant) return null;
+
   // 特惠商品採用原價九折；其他商品直接顯示原價。
-  const salePrice = Math.round(coffee.price * 0.9);
+  const salePrice = Math.round(selectedVariant.price * 0.9);
 
   return (
     <article className="group overflow-hidden rounded-lg border border-[#3B2418]/15 bg-[#F5F0E6] transition-colors hover:border-[#3B2418]/45">
@@ -169,24 +179,44 @@ export default function CoffeeCard({
           {coffee.description}
         </p>
 
-        <div className="mt-3 flex items-center justify-between text-[11px] text-[#3B2418]/60 sm:text-xs">
+        <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-[#3B2418]/60 sm:text-xs">
           <span>庫存 {coffee.stock} 件</span>
-          <span>{coffee.weight}</span>
+          <label className="flex items-center gap-1.5">
+            <span>規格</span>
+            <select
+              value={selectedVariant.id}
+              onChange={(event) => setSelectedVariantId(event.target.value)}
+              aria-label={`選擇${coffee.name}規格`}
+              className="rounded border border-[#3B2418]/20 bg-[#F5F0E6] px-1.5 py-1 text-[#3B2418]"
+            >
+              {coffee.variants.map((variant) => (
+                <option key={variant.id} value={variant.id}>
+                  {variant.weight}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
 
         <div className="mt-3 flex items-center justify-between gap-2">
           {special && (
             <span className="text-xs text-[#3B2418]/45 line-through">
-              NT$ {coffee.price}
+              NT$ {selectedVariant.price}
             </span>
           )}
           <span className="text-sm font-black text-[#3B2418] sm:text-base">
-            NT$ {special ? salePrice : coffee.price}
+            NT$ {special ? salePrice : selectedVariant.price}
           </span>
           {/* 點擊後呼叫全域購物車功能，讓 Navbar 數量也同步更新。 */}
           <button
             type="button"
-            onClick={() => addToCart(coffee)}
+            onClick={() =>
+              addToCart(
+                coffee,
+                selectedVariant,
+                special ? salePrice : selectedVariant.price,
+              )
+            }
             aria-label={`將${coffee.name}加入購物車`}
             className="shrink-0 rounded bg-[#3B2418] px-2.5 py-2 text-xs font-black text-white transition-colors hover:bg-[#3B2418]/85 sm:px-3"
           >

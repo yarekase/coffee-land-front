@@ -1,7 +1,14 @@
 // 商品可能使用的焙度值，限制為這三種固定文字。
 export type RoastLevel = "淺焙" | "中焙" | "深焙";
 
-// 一筆商品資料；商品清單存放在 data/coffees.ts。
+// 一種販售規格；每個規格有自己的 ID、重量和價格。
+export interface CoffeeVariant {
+  id: string;
+  weight: "半磅" | "一磅";
+  price: number;
+}
+
+// 咖啡豆本身的資料；不同重量的售價和 ID 放在 variants 裡。
 export interface CoffeeBean {
   id: string;
   name: string;
@@ -10,8 +17,7 @@ export interface CoffeeBean {
   roast: RoastLevel;
   process: string;
   notes: string[];
-  weight: string;
-  price: number;
+  variants: CoffeeVariant[];
   stock: number;
   description: string;
   badge?: string;
@@ -20,7 +26,9 @@ export interface CoffeeBean {
 // 購物車中一種商品及其購買數量。
 export interface CartItem {
   coffee: CoffeeBean;
+  variant: CoffeeVariant;
   quantity: number;
+  unitPrice: number;
 }
 
 // 前端示範會員資料；電話和地址可選填，供結帳頁預先帶入。

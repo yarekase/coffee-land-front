@@ -4,13 +4,118 @@ import type {
   CartItem,
   CheckoutDetails,
   CoffeeBean,
+  CoffeeVariant,
   MemberProfileDetails,
   MemberUser,
   OrderRecord,
 } from "../types/coffee";
 import { DEFAULT_DEMO_USER, STORAGE_KEYS, readJson } from "../utils/storage";
+import { COFFEE_BEANS } from "../data/coffees";
 import { StoreContext } from "./storeContext";
 import type { AuthModalMode, MemberModalTab } from "./storeContext";
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+// 將瀏覽器裡的新舊購物車資料轉成目前的「咖啡豆 + 重量規格」格式。
+function normalizeCartItem(value: unknown): CartItem | null {
+  if (!isRecord(value) || !isRecord(value.coffee)) return null;
+  const storedCoffee = value.coffee;
+  if (
+    typeof storedCoffee.id !== "string" ||
+    typeof value.quantity !== "number" ||
+    !Number.isInteger(value.quantity) ||
+    value.quantity < 1
+  ) {
+    return null;
+  }
+
+  const coffee = COFFEE_BEANS.find((item) => item.id === storedCoffee.id);
+  if (!coffee) return null;
+
+  let variant: CoffeeVariant | undefined;
+  const storedVariant = value.variant;
+  if (isRecord(storedVariant) && typeof storedVariant.id === "string") {
+    variant = coffee.variants.find((item) => item.id === storedVariant.id);
+  }
+  if (!variant && typeof storedCoffee.weight === "string") {
+    variant = coffee.variants.find(
+      (item) => item.weight === storedCoffee.weight,
+    );
+  }
+  variant ??= coffee.variants[0];
+  if (!variant) return null;
+
+  return {
+    coffee,
+    variant,
+    quantity: value.quantity,
+    unitPrice:
+      typeof value.unitPrice === "number"
+        ? value.unitPrice
+        : typeof storedCoffee.price === "number"
+          ? storedCoffee.price
+          : variant.price,
+  };
+}
+
+function readCartItems(): CartItem[] {
+  return readJson<unknown[]>(STORAGE_KEYS.cart, [])
+    .map(normalizeCartItem)
+    .filter((item): item is CartItem => item !== null);
+}
+
+// 舊版訂單也一併換成新的規格資料，避免會員中心讀取舊購物車格式失敗。
+function readOrders(): OrderRecord[] {
+  return readJson<unknown[]>(STORAGE_KEYS.orders, []).flatMap((value) => {
+    if (
+      !isRecord(value) ||
+      typeof value.id !== "string" ||
+      typeof value.createdAt !== "string" ||
+      typeof value.totalPrice !== "number" ||
+      typeof value.memberEmail !== "string" ||
+      !Array.isArray(value.items)
+    ) {
+      return [];
+    }
+
+    const items = value.items
+      .map(normalizeCartItem)
+      .filter((item): item is CartItem => item !== null);
+    const calculatedSubtotal = items.reduce(
+      (sum, item) => sum + item.unitPrice * item.quantity,
+      0,
+    );
+
+    return [{
+      id: value.id,
+      createdAt: value.createdAt,
+      items,
+      subtotal:
+        typeof value.subtotal === "number"
+          ? value.subtotal
+          : calculatedSubtotal,
+      shippingFee:
+        typeof value.shippingFee === "number" ? value.shippingFee : 0,
+      totalPrice: value.totalPrice,
+      memberEmail: value.memberEmail,
+      status:
+        value.status === "已取消" ||
+        value.status === "已付款" ||
+        value.status === "已完成"
+          ? value.status
+          : "已付款",
+      recipient:
+        typeof value.recipient === "string" ? value.recipient : undefined,
+      phone: typeof value.phone === "string" ? value.phone : undefined,
+      email: typeof value.email === "string" ? value.email : undefined,
+      deliveryMethod:
+        value.deliveryMethod === "宅配" ? value.deliveryMethod : undefined,
+      address: typeof value.address === "string" ? value.address : undefined,
+    }];
+  });
+}
 
 // 全站共用的資料與操作都集中在這裡，頁面透過 useStore() 讀取或更新。
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -23,10 +128,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     readJson<MemberUser | null>(STORAGE_KEYS.currentUser, null),
   );
   const [cartItems, setCartItems] = useState<CartItem[]>(() =>
-    readJson<CartItem[]>(STORAGE_KEYS.cart, []),
+    readCartItems(),
   );
   const [orders, setOrders] = useState<OrderRecord[]>(() =>
-    readJson<OrderRecord[]>(STORAGE_KEYS.orders, []),
+    readOrders(),
   );
 
   // null 代表對話框關閉；非 null 代表要顯示的登入／註冊或會員頁籤。
@@ -154,35 +259,48 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // 加入已存在的商品時增加數量；新商品則新增一筆購物車項目。
   const addToCart = useCallback(
-    (coffee: CoffeeBean, qty = 1) => {
+    (
+      coffee: CoffeeBean,
+      variant: CoffeeVariant,
+      unitPrice = variant.price,
+      qty = 1,
+    ) => {
       setCartItems((prev) => {
-        const existing = prev.find((item) => item.coffee.id === coffee.id);
+        const existing = prev.find(
+          (item) => item.variant.id === variant.id,
+        );
         if (existing) {
           return prev.map((item) =>
-            item.coffee.id === coffee.id
+            item.variant.id === variant.id
               ? { ...item, quantity: item.quantity + qty }
               : item,
           );
         }
-        return [...prev, { coffee, quantity: qty }];
+        return [...prev, { coffee, variant, quantity: qty, unitPrice }];
       });
-      showToast(`已加入購物車：${coffee.name}`);
+      showToast(`已加入購物車：${coffee.name}（${variant.weight}）`);
     },
     [showToast],
   );
 
-  const updateQuantity = useCallback((coffeeId: string, quantity: number) => {
+  const updateQuantity = useCallback((variantId: string, quantity: number) => {
     if (quantity <= 0) {
-      setCartItems((prev) => prev.filter((item) => item.coffee.id !== coffeeId));
+      setCartItems((prev) =>
+        prev.filter((item) => item.variant.id !== variantId),
+      );
       return;
     }
     setCartItems((prev) =>
-      prev.map((item) => (item.coffee.id === coffeeId ? { ...item, quantity } : item)),
+      prev.map((item) =>
+        item.variant.id === variantId ? { ...item, quantity } : item,
+      ),
     );
   }, []);
 
-  const removeFromCart = useCallback((coffeeId: string) => {
-    setCartItems((prev) => prev.filter((item) => item.coffee.id !== coffeeId));
+  const removeFromCart = useCallback((variantId: string) => {
+    setCartItems((prev) =>
+      prev.filter((item) => item.variant.id !== variantId),
+    );
   }, []);
 
   const clearCart = useCallback(() => setCartItems([]), []);
@@ -195,9 +313,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // 只從目前購物車找出勾選商品，建立訂單後移除這些商品，其他商品保留。
   const placeOrder = useCallback(
-    (coffeeIds: string[], checkoutDetails: CheckoutDetails) => {
+    (variantIds: string[], checkoutDetails: CheckoutDetails) => {
       const selectedItems = cartItems.filter((item) =>
-        coffeeIds.includes(item.coffee.id),
+        variantIds.includes(item.variant.id),
       );
       if (selectedItems.length === 0)
         return { ok: false, message: "請先選擇要結帳的商品。" };
@@ -206,9 +324,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return { ok: false, message: "請先登入會員後再送出訂單。" };
       }
 
-      const selectedIds = new Set(selectedItems.map((item) => item.coffee.id));
+      const selectedIds = new Set(
+        selectedItems.map((item) => item.variant.id),
+      );
       const subtotal = selectedItems.reduce(
-        (sum, item) => sum + item.coffee.price * item.quantity,
+        (sum, item) => sum + item.unitPrice * item.quantity,
         0,
       );
       const shippingFee = checkoutDetails.deliveryMethod === "宅配" ? 60 : 0;
@@ -225,7 +345,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       };
       setOrders((prev) => [newOrder, ...prev]);
       setCartItems((prev) =>
-        prev.filter((item) => !selectedIds.has(item.coffee.id)),
+        prev.filter((item) => !selectedIds.has(item.variant.id)),
       );
       showToast(`訂單 ${newOrder.id} 已成立！感謝您的購買`);
       return { ok: true, message: "訂單建立成功" };

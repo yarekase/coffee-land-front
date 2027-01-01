@@ -274,17 +274,17 @@ export default function MemberModal() {
                                 <ul className="space-y-3 md:col-span-2">
                                   {order.items.map((item) => (
                                     <li
-                                      key={item.coffee.id}
+                                      key={item.variant.id}
                                       className="grid gap-1 border-b border-[#3B2418]/10 pb-3 sm:grid-cols-[minmax(0,1fr)_64px_auto_auto_minmax(0,1fr)] sm:items-center sm:gap-4"
                                     >
                                       <span className="font-bold">
                                         {item.coffee.name}
                                       </span>
                                       <span className="text-[#3B2418]/70">
-                                        {item.coffee.weight}
+                                        {item.variant.weight}
                                       </span>
                                       <span className="sm:text-right">
-                                        NT$ {item.coffee.price}
+                                        NT$ {item.unitPrice}
                                       </span>
                                       <span className="sm:text-right">
                                         x {item.quantity}
@@ -292,7 +292,7 @@ export default function MemberModal() {
                                       <span className="sm:text-right">
                                         NT${" "}
                                         {(
-                                          item.coffee.price * item.quantity
+                                          item.unitPrice * item.quantity
                                         ).toLocaleString("zh-TW")}
                                       </span>
                                     </li>

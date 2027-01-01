@@ -25,13 +25,13 @@ export default function CartPage() {
 
   // 勾選商品清單與勾選商品的小計，會隨勾選或數量改變而更新。
   const selectedItems = useMemo(
-    () => cartItems.filter((item) => selectedIds.has(item.coffee.id)),
+    () => cartItems.filter((item) => selectedIds.has(item.variant.id)),
     [cartItems, selectedIds],
   );
   const selectedTotal = useMemo(
     () =>
       selectedItems.reduce(
-        (total, item) => total + item.coffee.price * item.quantity,
+        (total, item) => total + item.unitPrice * item.quantity,
         0,
       ),
     [selectedItems],
@@ -43,7 +43,7 @@ export default function CartPage() {
     if (currentUser) {
       checkoutAfterLogin.current = false;
       navigate("/checkout", {
-        state: { coffeeIds: selectedItems.map((item) => item.coffee.id) },
+        state: { variantIds: selectedItems.map((item) => item.variant.id) },
       });
     } else if (authModalMode === null) {
       checkoutAfterLogin.current = false;
@@ -56,20 +56,20 @@ export default function CartPage() {
   ]);
 
   // 複製 Set 後更新，避免直接修改 React 正在使用的舊狀態。
-  function toggleSelected(coffeeId: string) {
+  function toggleSelected(variantId: string) {
     setSelectedIds((current) => {
       const next = new Set(current);
-      if (next.has(coffeeId)) next.delete(coffeeId);
-      else next.add(coffeeId);
+      if (next.has(variantId)) next.delete(variantId);
+      else next.add(variantId);
       return next;
     });
   }
 
-  function removeItem(coffeeId: string) {
-    removeFromCart(coffeeId);
+  function removeItem(variantId: string) {
+    removeFromCart(variantId);
     setSelectedIds((current) => {
       const next = new Set(current);
-      next.delete(coffeeId);
+      next.delete(variantId);
       return next;
     });
   }
@@ -83,7 +83,7 @@ export default function CartPage() {
       return;
     }
     navigate("/checkout", {
-      state: { coffeeIds: selectedItems.map((item) => item.coffee.id) },
+      state: { variantIds: selectedItems.map((item) => item.variant.id) },
     });
   }
 
@@ -132,12 +132,12 @@ export default function CartPage() {
         ) : (
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
             <section aria-label="購物車商品" className="space-y-4">
-              {cartItems.map(({ coffee, quantity }) => {
-                const isSelected = selectedIds.has(coffee.id);
+              {cartItems.map(({ coffee, variant, quantity, unitPrice }) => {
+                const isSelected = selectedIds.has(variant.id);
 
                 return (
                   <article
-                    key={coffee.id}
+                    key={variant.id}
                     className={`rounded-lg border bg-[#F5F0E6] p-4 transition-colors sm:p-5 ${
                       isSelected
                         ? "border-[#3B2418]/50"
@@ -148,8 +148,8 @@ export default function CartPage() {
                       <input
                         type="checkbox"
                         checked={isSelected}
-                        onChange={() => toggleSelected(coffee.id)}
-                        aria-label={`選擇${coffee.name}結帳`}
+                        onChange={() => toggleSelected(variant.id)}
+                        aria-label={`選擇${coffee.name}${variant.weight}結帳`}
                         className="mt-1 h-5 w-5 shrink-0 accent-[#3B2418]"
                       />
                       <div className="min-w-0 flex-1">
@@ -160,12 +160,12 @@ export default function CartPage() {
                             </span>
                             <h2 className="mt-2 font-black">{coffee.name}</h2>
                             <p className="mt-1 text-sm text-[#3B2418]/65">
-                              {coffee.origin}・{coffee.weight}・NT$ {coffee.price}
+                              {coffee.origin}・{variant.weight}・NT$ {unitPrice}
                             </p>
                           </div>
                           <button
                             type="button"
-                            onClick={() => removeItem(coffee.id)}
+                            onClick={() => removeItem(variant.id)}
                             className="text-sm font-bold text-[#3B2418]/60 transition-colors hover:text-[#3B2418]"
                           >
                             移除
@@ -178,10 +178,10 @@ export default function CartPage() {
                               type="button"
                               onClick={() =>
                                 quantity === 1
-                                  ? removeItem(coffee.id)
-                                  : updateQuantity(coffee.id, quantity - 1)
+                                  ? removeItem(variant.id)
+                                  : updateQuantity(variant.id, quantity - 1)
                               }
-                              aria-label={`減少${coffee.name}數量`}
+                              aria-label={`減少${coffee.name}${variant.weight}數量`}
                               className="h-8 w-8 rounded bg-[#3B2418] font-bold text-white transition-colors hover:bg-[#3B2418]/85"
                             >
                               -
@@ -192,16 +192,16 @@ export default function CartPage() {
                             <button
                               type="button"
                               onClick={() =>
-                                updateQuantity(coffee.id, quantity + 1)
+                                updateQuantity(variant.id, quantity + 1)
                               }
-                              aria-label={`增加${coffee.name}數量`}
+                              aria-label={`增加${coffee.name}${variant.weight}數量`}
                               className="h-8 w-8 rounded bg-[#3B2418] font-bold text-white transition-colors hover:bg-[#3B2418]/85"
                             >
                               +
                             </button>
                           </div>
                           <p className="font-black">
-                            NT$ {coffee.price * quantity}
+                            NT$ {unitPrice * quantity}
                           </p>
                         </div>
                       </div>

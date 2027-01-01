@@ -1,6 +1,7 @@
 import type { CoffeeBean } from "../types/coffee";
 
-// 商店使用的示範商品清單；首頁排序、商品列表與篩選都以這份資料為準。
+// 每款豆子共用一個主 ID；半磅和一磅各自有規格 ID 與價格。
+// 目前一磅價格暫按「半磅價格 × 2 − NT$100」設定，之後可逐款調整。
 export const COFFEE_BEANS: CoffeeBean[] = [
   {
     id: "ethiopia-yirgacheffe",
@@ -10,8 +11,10 @@ export const COFFEE_BEANS: CoffeeBean[] = [
     roast: "淺焙",
     process: "水洗處理",
     notes: ["白桃", "茉莉花", "檸檬紅茶"],
-    weight: "半磅",
-    price: 420,
+    variants: [
+      { id: "ethiopia-yirgacheffe-half-pound", weight: "半磅", price: 420 },
+      { id: "ethiopia-yirgacheffe-one-pound", weight: "一磅", price: 740 },
+    ],
     stock: 18,
     description: "明亮清透的柑橘酸質與細緻白花香氣，尾韻帶著清甜蜂蜜感。",
     badge: "人氣首選",
@@ -24,8 +27,10 @@ export const COFFEE_BEANS: CoffeeBean[] = [
     roast: "淺焙",
     process: "厭氧日曬",
     notes: ["草莓果醬", "百香果", "焦糖"],
-    weight: "半磅",
-    price: 480,
+    variants: [
+      { id: "colombia-huila-half-pound", weight: "半磅", price: 480 },
+      { id: "colombia-huila-one-pound", weight: "一磅", price: 860 },
+    ],
     stock: 12,
     description: "奔放的熱帶水果甜感，酸甜平衡且口感飽滿多汁。",
     badge: "限量批次",
@@ -38,8 +43,10 @@ export const COFFEE_BEANS: CoffeeBean[] = [
     roast: "中焙",
     process: "水洗處理",
     notes: ["烤榛果", "牛奶巧克力", "甜橙"],
-    weight: "半磅",
-    price: 380,
+    variants: [
+      { id: "guatemala-antigua-half-pound", weight: "半磅", price: 380 },
+      { id: "guatemala-antigua-one-pound", weight: "一磅", price: 660 },
+    ],
     stock: 24,
     description:
       "經典中美洲火山土壤風味，溫潤滑順、甜感持久，日常手沖與美式皆宜。",
@@ -52,8 +59,10 @@ export const COFFEE_BEANS: CoffeeBean[] = [
     roast: "中焙",
     process: "黑蜜處理",
     notes: ["黑糖", "熟杏桃", "核桃"],
-    weight: "半磅",
-    price: 450,
+    variants: [
+      { id: "costa-rica-tarrazu-half-pound", weight: "半磅", price: 450 },
+      { id: "costa-rica-tarrazu-one-pound", weight: "一磅", price: 800 },
+    ],
     stock: 16,
     description: "黑蜜發酵帶出濃郁焦糖與蜜糖香甜，醇厚度佳且層次豐富。",
   },
@@ -65,8 +74,10 @@ export const COFFEE_BEANS: CoffeeBean[] = [
     roast: "中焙",
     process: "肯亞式水洗",
     notes: ["黑醋栗", "葡萄柚", "蔗糖"],
-    weight: "半磅",
-    price: 440,
+    variants: [
+      { id: "kenya-nyeri-half-pound", weight: "半磅", price: 440 },
+      { id: "kenya-nyeri-one-pound", weight: "一磅", price: 780 },
+    ],
     stock: 20,
     description: "極具張力的莓果酸香與紮實口感，冰手沖更能展現明亮果韻。",
   },
@@ -78,8 +89,10 @@ export const COFFEE_BEANS: CoffeeBean[] = [
     roast: "深焙",
     process: "濕刨處理",
     notes: ["黑巧克力", "雪松", "焦糖奶油"],
-    weight: "半磅",
-    price: 390,
+    variants: [
+      { id: "indonesia-mandheling-half-pound", weight: "半磅", price: 390 },
+      { id: "indonesia-mandheling-one-pound", weight: "一磅", price: 680 },
+    ],
     stock: 30,
     description:
       "厚實濃郁的苦甜巧克力調性，幾乎無酸感，適合喜愛重口感與拿鐵的你。",
@@ -93,8 +106,10 @@ export const COFFEE_BEANS: CoffeeBean[] = [
     roast: "中焙",
     process: "日曬處理",
     notes: ["烤杏仁", "可可", "奶油花生"],
-    weight: "半磅",
-    price: 340,
+    variants: [
+      { id: "brazil-cerrado-half-pound", weight: "半磅", price: 340 },
+      { id: "brazil-cerrado-one-pound", weight: "一磅", price: 580 },
+    ],
     stock: 27,
     description: "純淨柔和的堅果與可可香氣，低酸順口，新手與義式配方都百搭。",
   },
@@ -106,8 +121,10 @@ export const COFFEE_BEANS: CoffeeBean[] = [
     roast: "深焙",
     process: "綜合拼配",
     notes: ["70%黑巧", "焦糖布丁", "烘烤堅果"],
-    weight: "半磅",
-    price: 360,
+    variants: [
+      { id: "noir-gold-blend-half-pound", weight: "半磅", price: 360 },
+      { id: "noir-gold-blend-one-pound", weight: "一磅", price: 620 },
+    ],
     stock: 22,
     description:
       "專為濃縮與拿鐵設計的招牌黑金配方，油脂豐富、奶香與咖啡香完美融合。",

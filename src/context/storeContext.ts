@@ -3,6 +3,7 @@ import type {
   CartItem,
   CheckoutDetails,
   CoffeeBean,
+  CoffeeVariant,
   MemberProfileDetails,
   MemberUser,
   OrderRecord,
@@ -30,14 +31,19 @@ export interface StoreContextValue {
 
   cartItems: CartItem[];
   cartCount: number;
-  addToCart: (coffee: CoffeeBean, qty?: number) => void;
-  updateQuantity: (coffeeId: string, quantity: number) => void;
-  removeFromCart: (coffeeId: string) => void;
+  addToCart: (
+    coffee: CoffeeBean,
+    variant: CoffeeVariant,
+    unitPrice?: number,
+    qty?: number,
+  ) => void;
+  updateQuantity: (variantId: string, quantity: number) => void;
+  removeFromCart: (variantId: string) => void;
   clearCart: () => void;
 
   orders: OrderRecord[];
   placeOrder: (
-    coffeeIds: string[],
+    variantIds: string[],
     checkoutDetails: CheckoutDetails,
   ) => { ok: boolean; message: string };
 

@@ -8,7 +8,7 @@ import type { CheckoutDetails } from "../types/coffee";
 
 interface CheckoutNavigationState {
   // 由購物車頁傳入，限制本次結帳只包含使用者勾選的商品。
-  coffeeIds?: unknown;
+  variantIds?: unknown;
 }
 
 // 結帳頁負責收件資料、配送方式、金額確認與建立示範訂單。
@@ -17,10 +17,10 @@ export default function CheckoutPage() {
   const location = useLocation();
   const navigate = useNavigate();
   // 網址狀態可能不存在或格式不正確，因此只保留字串型態的商品 ID。
-  const coffeeIds = useMemo(() => {
+  const variantIds = useMemo(() => {
     const navigationState = location.state as CheckoutNavigationState | null;
-    return Array.isArray(navigationState?.coffeeIds)
-      ? navigationState.coffeeIds.filter(
+    return Array.isArray(navigationState?.variantIds)
+      ? navigationState.variantIds.filter(
           (id): id is string => typeof id === "string",
         )
       : [];
@@ -28,13 +28,13 @@ export default function CheckoutPage() {
 
   // 從共用購物車找出本次要結帳的商品，並計算商品小計。
   const checkoutItems = useMemo(
-    () => cartItems.filter((item) => coffeeIds.includes(item.coffee.id)),
-    [cartItems, coffeeIds],
+    () => cartItems.filter((item) => variantIds.includes(item.variant.id)),
+    [cartItems, variantIds],
   );
   const subtotal = useMemo(
     () =>
       checkoutItems.reduce(
-        (total, item) => total + item.coffee.price * item.quantity,
+        (total, item) => total + item.unitPrice * item.quantity,
         0,
       ),
     [checkoutItems],
@@ -65,7 +65,7 @@ export default function CheckoutPage() {
       address,
     };
     const result = placeOrder(
-      checkoutItems.map((item) => item.coffee.id),
+      checkoutItems.map((item) => item.variant.id),
       checkoutDetails,
     );
     if (result.ok) navigate("/cart", { replace: true });
@@ -177,16 +177,16 @@ export default function CheckoutPage() {
           <aside className="self-start rounded-lg border border-[#3B2418]/20 bg-[#F5F0E6] p-5 lg:sticky lg:bottom-6">
             <h2 className="text-lg font-black">付款詳情</h2>
             <ul className="mt-4 space-y-3 border-b border-[#3B2418]/15 pb-4 text-sm">
-              {checkoutItems.map(({ coffee, quantity }) => (
+              {checkoutItems.map(({ coffee, variant, quantity, unitPrice }) => (
                 <li
-                  key={coffee.id}
+                  key={variant.id}
                   className="flex items-start justify-between gap-3"
                 >
                   <span className="text-[#3B2418]/75">
                     {coffee.name} × {quantity}
                   </span>
                   <span className="shrink-0 font-bold">
-                    NT$ {coffee.price * quantity}
+                    NT$ {unitPrice * quantity}
                   </span>
                 </li>
               ))}
