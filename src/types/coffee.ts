@@ -49,13 +49,18 @@ export interface CheckoutDetails {
   address: string;
 }
 
+// 訂單可能處於的處理狀態。
+export type OrderStatus = "已取消" | "已付款" | "已完成";
+
 // 已完成的訂單，包含商品、收件資料和金額明細。
-export interface OrderRecord extends CheckoutDetails {
+// 結帳資料為選填，讓較早版本建立的舊訂單也能繼續顯示。
+export interface OrderRecord extends Partial<CheckoutDetails> {
   id: string;
   createdAt: string;
   items: CartItem[];
-  subtotal: number;
-  shippingFee: number;
+  subtotal?: number;
+  shippingFee?: number;
   totalPrice: number;
   memberEmail: string;
+  status?: OrderStatus;
 }

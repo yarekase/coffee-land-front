@@ -221,6 +221,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         shippingFee,
         totalPrice: subtotal + shippingFee,
         memberEmail: currentUser.email,
+        status: "已付款",
       };
       setOrders((prev) => [newOrder, ...prev]);
       setCartItems((prev) =>

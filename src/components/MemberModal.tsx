@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import type { FormEvent } from "react";
 import { useStore } from "../context/storeContext";
 import type { MemberUser } from "../types/coffee";
@@ -36,10 +36,7 @@ function MemberProfileForm({ user }: { user: MemberUser }) {
   return (
     <form onSubmit={handleSave} className="space-y-5">
       <div>
-        <label
-          htmlFor="member-name"
-          className="mb-1.5 block text-sm font-bold"
-        >
+        <label htmlFor="member-name" className="mb-1.5 block text-sm font-bold">
           姓名
         </label>
         <input
@@ -129,9 +126,22 @@ export default function MemberModal() {
     closeMemberModal,
     orders,
   } = useStore();
+  // 記住哪些訂單已展開詳細資料，讓每筆訂單可以各自收合。
+  const [expandedOrderIds, setExpandedOrderIds] = useState<Set<string>>(
+    () => new Set(),
+  );
 
   // 關閉視窗或沒有登入會員時，不 render 會員中心。
   if (!memberModalTab || !currentUser) return null;
+
+  function toggleOrderDetails(orderId: string) {
+    setExpandedOrderIds((current) => {
+      const next = new Set(current);
+      if (next.has(orderId)) next.delete(orderId);
+      else next.add(orderId);
+      return next;
+    });
+  }
 
   return (
     <div
@@ -192,35 +202,111 @@ export default function MemberModal() {
               </p>
             </div>
           ) : (
-            <div className="space-y-4">
-              {orders.map((order) => (
-                <div
-                  key={order.id}
-                  className="p-4 rounded bg-[#F5F0E6] border border-[#3B2418]/15 space-y-2"
-                >
-                  <div className="flex items-center justify-between border-b border-[#3B2418]/15 pb-2">
-                    <span className="font-black text-[#3B2418]">{order.id}</span>
-                    <span className="text-xs text-[#3B2418]/65">{order.createdAt}</span>
-                  </div>
-                  <ul className="space-y-1 text-sm text-[#3B2418]">
-                    {order.items.map((item) => (
-                      <li
-                        key={item.coffee.id}
-                        className="flex items-center justify-between"
-                      >
-                        <span>
-                          {item.coffee.name} × {item.quantity}
-                        </span>
-                        <span>NT$ {item.coffee.price * item.quantity}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="pt-2 border-t border-[#3B2418]/15 flex items-center justify-between font-black">
-                    <span className="text-[#3B2418]">訂單總計</span>
-                    <span className="text-[#3B2418]">NT$ {order.totalPrice}</span>
-                  </div>
-                </div>
-              ))}
+            <div className="overflow-x-auto rounded-lg border border-[#3B2418]/15">
+              <table className="w-full min-w-[760px] text-left text-sm">
+                <thead className="bg-[#3B2418]/5">
+                  <tr>
+                    <th scope="col" className="px-4 py-3 font-black">
+                      訂單編號
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-black">
+                      訂單日期
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-black">
+                      總計
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-black">
+                      訂單狀態
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-black">
+                      詳細資料
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {orders.map((order) => {
+                    const isExpanded = expandedOrderIds.has(order.id);
+                    const status = order.status ?? "已付款";
+                    const statusClass = {
+                      已取消: "bg-red-100 text-red-800",
+                      已付款: "bg-blue-100 text-blue-800",
+                      已完成: "bg-green-100 text-green-800",
+                    }[status];
+
+                    return (
+                      <Fragment key={order.id}>
+                        <tr className="border-t border-[#3B2418]/10">
+                          <td className="px-4 py-3 font-bold">{order.id}</td>
+                          <td className="px-4 py-3">{order.createdAt}</td>
+                          <td className="px-4 py-3 font-bold">
+                            NT$ {order.totalPrice}
+                          </td>
+                          <td className="px-4 py-3">
+                            <span
+                              className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${statusClass}`}
+                            >
+                              {status}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3">
+                            <button
+                              type="button"
+                              onClick={() => toggleOrderDetails(order.id)}
+                              aria-expanded={isExpanded}
+                              aria-controls={`order-details-${order.id}`}
+                              className="font-bold text-[#3B2418] underline underline-offset-4 hover:opacity-70"
+                            >
+                              {isExpanded ? "收起" : "查看"}
+                            </button>
+                          </td>
+                        </tr>
+                        {isExpanded && (
+                          <tr className="border-t border-[#3B2418]/10 bg-[#3B2418]/[0.03]">
+                            <td
+                              id={`order-details-${order.id}`}
+                              colSpan={5}
+                              className="px-4 py-5"
+                            >
+                              <div className="grid gap-6 md:grid-cols-2">
+                                <h3 className="font-black md:col-span-2">
+                                  商品明細
+                                </h3>
+                                <ul className="space-y-3 md:col-span-2">
+                                  {order.items.map((item) => (
+                                    <li
+                                      key={item.coffee.id}
+                                      className="grid gap-1 border-b border-[#3B2418]/10 pb-3 sm:grid-cols-[minmax(0,1fr)_64px_auto_auto_minmax(0,1fr)] sm:items-center sm:gap-4"
+                                    >
+                                      <span className="font-bold">
+                                        {item.coffee.name}
+                                      </span>
+                                      <span className="text-[#3B2418]/70">
+                                        {item.coffee.weight}
+                                      </span>
+                                      <span className="sm:text-right">
+                                        NT$ {item.coffee.price}
+                                      </span>
+                                      <span className="sm:text-right">
+                                        x {item.quantity}
+                                      </span>
+                                      <span className="sm:text-right">
+                                        NT${" "}
+                                        {(
+                                          item.coffee.price * item.quantity
+                                        ).toLocaleString("zh-TW")}
+                                      </span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </Fragment>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           )}
         </div>
