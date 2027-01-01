@@ -4,6 +4,7 @@ import type {
   CartItem,
   CheckoutDetails,
   CoffeeBean,
+  MemberProfileDetails,
   MemberUser,
   OrderRecord,
 } from "../types/coffee";
@@ -118,6 +119,39 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     showToast("已登出會員帳號");
   }, [showToast]);
 
+  // 同步更新登入中的會員和會員清單，讓畫面與 localStorage 都保存最新資料。
+  const updateMemberProfile = useCallback(
+    (profile: MemberProfileDetails) => {
+      if (!currentUser) {
+        return { ok: false, message: "請先登入會員。" };
+      }
+
+      const trimmedName = profile.name.trim();
+      if (!trimmedName) {
+        return { ok: false, message: "姓名不可空白。" };
+      }
+
+      const updatedUser: MemberUser = {
+        ...currentUser,
+        name: trimmedName,
+        phone: profile.phone.trim(),
+        address: profile.address.trim(),
+      };
+      setCurrentUser(updatedUser);
+      setUsers((prev) => {
+        if (prev.some((user) => user.id === updatedUser.id)) {
+          return prev.map((user) =>
+            user.id === updatedUser.id ? updatedUser : user,
+          );
+        }
+        return [...prev, updatedUser];
+      });
+      showToast("會員資料已保存。");
+      return { ok: true, message: "會員資料已保存。" };
+    },
+    [currentUser, showToast],
+  );
+
   // 加入已存在的商品時增加數量；新商品則新增一筆購物車項目。
   const addToCart = useCallback(
     (coffee: CoffeeBean, qty = 1) => {
@@ -207,7 +241,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // 將頁面需要的狀態與操作包成 Context，讓子元件都能呼叫。
   const value = useMemo(
     () => ({
-      currentUser, login, register, demoLogin, logout,
+      currentUser, login, register, demoLogin, logout, updateMemberProfile,
       cartItems, cartCount, addToCart, updateQuantity,
       removeFromCart, clearCart, orders: userOrders, placeOrder,
       authModalMode,
@@ -219,7 +253,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       toastMessage,
     }),
     [
-      currentUser, login, register, demoLogin, logout,
+      currentUser, login, register, demoLogin, logout, updateMemberProfile,
       cartItems, cartCount, addToCart, updateQuantity,
       removeFromCart, clearCart, userOrders, placeOrder,
       authModalMode, memberModalTab, toastMessage,

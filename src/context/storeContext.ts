@@ -3,6 +3,7 @@ import type {
   CartItem,
   CheckoutDetails,
   CoffeeBean,
+  MemberProfileDetails,
   MemberUser,
   OrderRecord,
 } from "../types/coffee";
@@ -23,6 +24,9 @@ export interface StoreContextValue {
   ) => { ok: boolean; message: string };
   demoLogin: () => void;
   logout: () => void;
+  updateMemberProfile: (
+    profile: MemberProfileDetails,
+  ) => { ok: boolean; message: string };
 
   cartItems: CartItem[];
   cartCount: number;

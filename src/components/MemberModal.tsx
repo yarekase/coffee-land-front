@@ -1,4 +1,124 @@
+import { useState } from "react";
+import type { FormEvent } from "react";
 import { useStore } from "../context/storeContext";
+import type { MemberUser } from "../types/coffee";
+
+function MemberProfileForm({ user }: { user: MemberUser }) {
+  const { updateMemberProfile } = useStore();
+  // 將目前會員資料複製成表單草稿，尚未按保存前不會改動正式會員資料。
+  const [name, setName] = useState(user.name);
+  const [phone, setPhone] = useState(user.phone ?? "");
+  const [address, setAddress] = useState(user.address ?? "");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  // 只要任一可編輯欄位和會員原資料不同，就啟用保存按鈕。
+  const hasChanges =
+    name !== user.name ||
+    phone !== (user.phone ?? "") ||
+    address !== (user.address ?? "");
+
+  function handleSave(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setErrorMessage("");
+
+    const result = updateMemberProfile({ name, phone, address });
+    if (!result.ok) {
+      setErrorMessage(result.message);
+      return;
+    }
+
+    // Store 會去除欄位前後空白；同步更新草稿，保存後按鈕恢復未啟用狀態。
+    setName(name.trim());
+    setPhone(phone.trim());
+    setAddress(address.trim());
+  }
+
+  return (
+    <form onSubmit={handleSave} className="space-y-5">
+      <div>
+        <label
+          htmlFor="member-name"
+          className="mb-1.5 block text-sm font-bold"
+        >
+          姓名
+        </label>
+        <input
+          id="member-name"
+          type="text"
+          autoComplete="name"
+          required
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          className="w-full rounded border border-[#3B2418]/25 bg-[#F5F0E6] px-3.5 py-3 text-[#3B2418] focus:border-[#3B2418] focus:outline-none"
+        />
+      </div>
+
+      <div>
+        <label
+          htmlFor="member-email"
+          className="mb-1.5 block text-sm font-bold"
+        >
+          電子信箱
+        </label>
+        <input
+          id="member-email"
+          type="email"
+          readOnly
+          value={user.email}
+          className="w-full cursor-not-allowed rounded border border-[#3B2418]/15 bg-[#3B2418]/5 px-3.5 py-3 text-[#3B2418]/70"
+        />
+      </div>
+
+      <div>
+        <label
+          htmlFor="member-phone"
+          className="mb-1.5 block text-sm font-bold"
+        >
+          手機號碼
+        </label>
+        <input
+          id="member-phone"
+          type="tel"
+          autoComplete="tel"
+          value={phone}
+          onChange={(event) => setPhone(event.target.value)}
+          className="w-full rounded border border-[#3B2418]/25 bg-[#F5F0E6] px-3.5 py-3 text-[#3B2418] focus:border-[#3B2418] focus:outline-none"
+        />
+      </div>
+
+      <div>
+        <label
+          htmlFor="member-address"
+          className="mb-1.5 block text-sm font-bold"
+        >
+          地址
+        </label>
+        <input
+          id="member-address"
+          type="text"
+          autoComplete="street-address"
+          value={address}
+          onChange={(event) => setAddress(event.target.value)}
+          className="w-full rounded border border-[#3B2418]/25 bg-[#F5F0E6] px-3.5 py-3 text-[#3B2418] focus:border-[#3B2418] focus:outline-none"
+        />
+      </div>
+
+      {errorMessage && (
+        <p role="alert" className="text-sm font-bold text-red-700">
+          {errorMessage}
+        </p>
+      )}
+
+      <button
+        type="submit"
+        disabled={!hasChanges}
+        className="w-full rounded bg-[#3B2418] px-5 py-3 font-black text-white transition-colors hover:bg-[#3B2418]/85 disabled:cursor-not-allowed disabled:bg-[#3B2418]/30"
+      >
+        保存資料
+      </button>
+    </form>
+  );
+}
 
 // 顯示目前會員的個人資料，或只屬於該會員的訂單清單。
 export default function MemberModal() {
@@ -8,7 +128,6 @@ export default function MemberModal() {
     openMemberModal,
     closeMemberModal,
     orders,
-    logout,
   } = useStore();
 
   // 關閉視窗或沒有登入會員時，不 render 會員中心。
@@ -23,7 +142,7 @@ export default function MemberModal() {
     >
       <div className="fixed inset-0" onClick={closeMemberModal} />
 
-      <div className="relative z-10 w-full max-w-lg rounded-lg bg-[#F5F0E6] border border-[#3B2418]/20 text-[#3B2418] overflow-hidden shadow-2xl">
+      <div className="relative z-10 flex h-[90vh] max-h-[95vh] w-full max-w-5xl flex-col overflow-hidden rounded-lg border border-[#3B2418]/20 bg-[#F5F0E6] text-[#3B2418] shadow-2xl">
         <div className="bg-[#F5F0E6] text-[#3B2418] px-5 py-4 flex items-center justify-between">
           <h2 className="text-lg font-black">會員中心 — {currentUser.name}</h2>
           <button
@@ -61,29 +180,10 @@ export default function MemberModal() {
           </button>
         </div>
 
-        <div className="p-6 max-h-[65vh] overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto p-6 sm:p-8">
           {/* 根據目前頁籤切換會員資料與訂單紀錄內容。 */}
           {memberModalTab === "profile" ? (
-            <div className="space-y-4">
-              <div className="p-4 rounded bg-[#F5F0E6] border border-[#3B2418]/15 space-y-2">
-                <div>
-                  <span className="text-xs font-bold text-[#3B2418]/65">會員名稱</span>
-                  <p className="text-base font-bold text-[#3B2418]">{currentUser.name}</p>
-                </div>
-                <div>
-                  <span className="text-xs font-bold text-[#3B2418]/65">電子信箱</span>
-                  <p className="text-base font-bold text-[#3B2418]">{currentUser.email}</p>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={logout}
-                className="w-full py-2.5 rounded bg-[#3B2418] text-white font-bold hover:bg-[#3B2418]/85 transition-colors cursor-pointer"
-              >
-                登出帳號
-              </button>
-            </div>
+            <MemberProfileForm key={currentUser.id} user={currentUser} />
           ) : orders.length === 0 ? (
             <div className="text-center py-8">
               <p className="text-[#3B2418] font-bold">目前尚無訂單紀錄</p>

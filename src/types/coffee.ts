@@ -33,6 +33,13 @@ export interface MemberUser {
   address?: string;
 }
 
+// 會員可自行修改的資料；電子信箱刻意不包含在可修改欄位中。
+export interface MemberProfileDetails {
+  name: string;
+  phone: string;
+  address: string;
+}
+
 // 結帳表單送到 Store 的收件與配送資料。
 export interface CheckoutDetails {
   recipient: string;
