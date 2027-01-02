@@ -6,6 +6,7 @@ export interface CoffeeVariant {
   id: string;
   weight: "半磅" | "一磅";
   price: number;
+  discountPercent: number;
 }
 
 // 咖啡豆本身的資料；不同重量的售價和 ID 放在 variants 裡。
@@ -19,7 +20,6 @@ export interface CoffeeBean {
   notes: string[];
   variants: CoffeeVariant[];
   stock: number;
-  discountPercent: number;
   description: string;
   badge?: string;
 }

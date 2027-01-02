@@ -130,9 +130,11 @@ function CoffeeArtwork({
 export default function CoffeeCard({
   coffee,
   index,
+  badgeLabel,
 }: {
   coffee: CoffeeBean;
   index: number;
+  badgeLabel?: string;
 }) {
   const { addToCart } = useStore();
   // 使用者在同一款咖啡豆的不同重量間切換時，價格會跟著規格更新。
@@ -144,10 +146,12 @@ export default function CoffeeCard({
     coffee.variants[0];
   if (!selectedVariant) return null;
 
-  // 依商品設定的折扣百分比計價，並將折扣後金額四捨五入為整數。
-  const isDiscounted = coffee.discountPercent !== 100;
+  // 每種重量都使用自己的折扣百分比，折扣後金額四捨五入為整數。
+  const hasDiscount = coffee.variants.some(
+    (variant) => variant.discountPercent !== 100,
+  );
   const salePrice = Math.round(
-    (selectedVariant.price * coffee.discountPercent) / 100,
+    (selectedVariant.price * selectedVariant.discountPercent) / 100,
   );
 
   return (
@@ -155,9 +159,8 @@ export default function CoffeeCard({
       <div className="relative overflow-hidden">
         <CoffeeArtwork coffee={coffee} index={index} />
         <span className="absolute left-3 top-3 rounded bg-[#F5F0E6] px-2.5 py-1 text-[10px] font-black tracking-wide text-[#3B2418] sm:text-xs">
-          {isDiscounted
-            ? `折扣後 ${coffee.discountPercent}%`
-            : (coffee.badge ?? "新鮮上架")}
+          {badgeLabel ??
+            (hasDiscount ? "現正優惠" : (coffee.badge ?? "新鮮上架"))}
         </span>
       </div>
 
@@ -186,8 +189,9 @@ export default function CoffeeCard({
             <tbody>
               {coffee.variants.map((variant) => {
                 const variantPrice = Math.round(
-                  (variant.price * coffee.discountPercent) / 100,
+                  (variant.price * variant.discountPercent) / 100,
                 );
+                const variantIsDiscounted = variant.discountPercent !== 100;
                 const isSelected = variant.id === selectedVariant.id;
 
                 return (
@@ -215,7 +219,7 @@ export default function CoffeeCard({
                       <span className="block whitespace-nowrap font-bold text-[#3B2418]">
                         NT$ {variantPrice}
                       </span>
-                      {isDiscounted && (
+                      {variantIsDiscounted && (
                         <span className="block whitespace-nowrap text-[9px] text-[#3B2418]/45 line-through">
                           NT$ {variant.price}
                         </span>

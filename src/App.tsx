@@ -14,7 +14,8 @@ import { COFFEE_BEANS } from "./data/coffees";
 // 首頁顯示最新上架的部分商品；優惠區只顯示有設定折扣的商品。
 const latestCoffees = COFFEE_BEANS.slice(0, 6);
 const specialCoffees = COFFEE_BEANS.filter(
-  (coffee) => coffee.discountPercent !== 100,
+  (coffee) =>
+    coffee.variants.some((variant) => variant.discountPercent !== 100),
 );
 
 // 重用同一個商品區塊，讓首頁的最新商品與特惠商品維持一致的排版。
@@ -22,10 +23,12 @@ function CoffeeSection({
   eyebrow,
   title,
   coffees,
+  badgeLabel,
 }: {
   eyebrow: string;
   title: string;
   coffees: typeof COFFEE_BEANS;
+  badgeLabel: string;
 }) {
   return (
     <section className="py-10 sm:py-14">
@@ -43,7 +46,12 @@ function CoffeeSection({
       {coffees.length > 0 ? (
         <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
           {coffees.map((coffee, index) => (
-            <CoffeeCard key={coffee.id} coffee={coffee} index={index} />
+            <CoffeeCard
+              key={coffee.id}
+              coffee={coffee}
+              index={index}
+              badgeLabel={badgeLabel}
+            />
           ))}
         </div>
       ) : (
@@ -80,11 +88,13 @@ function HomePage() {
             eyebrow="FRESHLY ROASTED"
             title="最新商品"
             coffees={latestCoffees}
+            badgeLabel="最新商品"
           />
           <CoffeeSection
             eyebrow="SPECIAL OFFERS"
             title="特惠商品"
             coffees={specialCoffees}
+            badgeLabel="現正優惠"
           />
         </div>
       </main>
