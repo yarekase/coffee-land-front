@@ -130,11 +130,9 @@ function CoffeeArtwork({
 export default function CoffeeCard({
   coffee,
   index,
-  special = false,
 }: {
   coffee: CoffeeBean;
   index: number;
-  special?: boolean;
 }) {
   const { addToCart } = useStore();
   // 使用者在同一款咖啡豆的不同重量間切換時，價格會跟著規格更新。
@@ -146,15 +144,20 @@ export default function CoffeeCard({
     coffee.variants[0];
   if (!selectedVariant) return null;
 
-  // 特惠商品採用原價九折；其他商品直接顯示原價。
-  const salePrice = Math.round(selectedVariant.price * 0.9);
+  // 依商品設定的折扣百分比計價，並將折扣後金額四捨五入為整數。
+  const isDiscounted = coffee.discountPercent !== 100;
+  const salePrice = Math.round(
+    (selectedVariant.price * coffee.discountPercent) / 100,
+  );
 
   return (
     <article className="group overflow-hidden rounded-lg border border-[#3B2418]/15 bg-[#F5F0E6] transition-colors hover:border-[#3B2418]/45">
       <div className="relative overflow-hidden">
         <CoffeeArtwork coffee={coffee} index={index} />
         <span className="absolute left-3 top-3 rounded bg-[#F5F0E6] px-2.5 py-1 text-[10px] font-black tracking-wide text-[#3B2418] sm:text-xs">
-          {special ? "9 折優惠" : (coffee.badge ?? "新鮮上架")}
+          {isDiscounted
+            ? `折扣後 ${coffee.discountPercent}%`
+            : (coffee.badge ?? "新鮮上架")}
         </span>
       </div>
 
@@ -171,42 +174,63 @@ export default function CoffeeCard({
         <h3 className="mt-3 min-h-10 text-sm font-black leading-5 text-[#3B2418] sm:text-base">
           {coffee.name}
         </h3>
-        <p className="mt-1 truncate text-xs text-[#3B2418]/60">
-          {coffee.notes.join("・")}
-        </p>
+        <div className="mt-3 min-h-[240px]">
+          <table className="w-full table-fixed text-left text-[10px] sm:text-xs">
+            <thead className="border-b border-[#3B2418]/20 text-[#3B2418]/60">
+              <tr>
+                <th scope="col" className="w-[36%] py-2 font-bold">規格</th>
+                <th scope="col" className="w-[38%] py-2 font-bold">價格</th>
+                <th scope="col" className="w-[26%] py-2 text-right font-bold">庫存</th>
+              </tr>
+            </thead>
+            <tbody>
+              {coffee.variants.map((variant) => {
+                const variantPrice = Math.round(
+                  (variant.price * coffee.discountPercent) / 100,
+                );
+                const isSelected = variant.id === selectedVariant.id;
 
-        <p className="mt-2 line-clamp-2 min-h-8 text-xs leading-4 text-[#3B2418]/70">
-          {coffee.description}
-        </p>
-
-        <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-[#3B2418]/60 sm:text-xs">
-          <span>庫存 {coffee.stock} 件</span>
-          <label className="flex items-center gap-1.5">
-            <span>規格</span>
-            <select
-              value={selectedVariant.id}
-              onChange={(event) => setSelectedVariantId(event.target.value)}
-              aria-label={`選擇${coffee.name}規格`}
-              className="rounded border border-[#3B2418]/20 bg-[#F5F0E6] px-1.5 py-1 text-[#3B2418]"
-            >
-              {coffee.variants.map((variant) => (
-                <option key={variant.id} value={variant.id}>
-                  {variant.weight}
-                </option>
-              ))}
-            </select>
-          </label>
+                return (
+                  <tr
+                    key={variant.id}
+                    className={`border-b border-[#3B2418]/10 last:border-0 ${
+                      isSelected ? "bg-[#3B2418]/5" : ""
+                    }`}
+                  >
+                    <td className="py-2">
+                      <label className="flex cursor-pointer items-center gap-1">
+                        <input
+                          type="radio"
+                          name={`variant-${coffee.id}-${index}`}
+                          value={variant.id}
+                          checked={isSelected}
+                          onChange={() => setSelectedVariantId(variant.id)}
+                          aria-label={`選擇${coffee.name}${variant.weight}`}
+                          className="h-3 w-3 shrink-0 accent-[#3B2418]"
+                        />
+                        <span>{variant.weight}</span>
+                      </label>
+                    </td>
+                    <td className="py-2">
+                      <span className="block whitespace-nowrap font-bold text-[#3B2418]">
+                        NT$ {variantPrice}
+                      </span>
+                      {isDiscounted && (
+                        <span className="block whitespace-nowrap text-[9px] text-[#3B2418]/45 line-through">
+                          NT$ {variant.price}
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-2 text-right text-[#3B2418]/70">
+                      {coffee.stock} 件
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
-
-        <div className="mt-3 flex items-center justify-between gap-2">
-          {special && (
-            <span className="text-xs text-[#3B2418]/45 line-through">
-              NT$ {selectedVariant.price}
-            </span>
-          )}
-          <span className="text-sm font-black text-[#3B2418] sm:text-base">
-            NT$ {special ? salePrice : selectedVariant.price}
-          </span>
+        <div className="mt-3">
           {/* 點擊後呼叫全域購物車功能，讓 Navbar 數量也同步更新。 */}
           <button
             type="button"
@@ -214,13 +238,13 @@ export default function CoffeeCard({
               addToCart(
                 coffee,
                 selectedVariant,
-                special ? salePrice : selectedVariant.price,
+                salePrice,
               )
             }
-            aria-label={`將${coffee.name}加入購物車`}
-            className="shrink-0 rounded bg-[#3B2418] px-2.5 py-2 text-xs font-black text-white transition-colors hover:bg-[#3B2418]/85 sm:px-3"
+            aria-label={`將${coffee.name}（${selectedVariant.weight}）加入購物車`}
+            className="w-full rounded bg-[#3B2418] px-3 py-2 text-xs font-black text-white transition-colors hover:bg-[#3B2418]/85"
           >
-            加入
+            加入購物車（{selectedVariant.weight}）
           </button>
         </div>
       </div>

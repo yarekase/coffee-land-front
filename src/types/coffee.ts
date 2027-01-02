@@ -19,6 +19,7 @@ export interface CoffeeBean {
   notes: string[];
   variants: CoffeeVariant[];
   stock: number;
+  discountPercent: number;
   description: string;
   badge?: string;
 }

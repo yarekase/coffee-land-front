@@ -11,27 +11,25 @@ import { StoreProvider } from "./context/StoreProvider";
 import { useStore } from "./context/storeContext";
 import { COFFEE_BEANS } from "./data/coffees";
 
-// 首頁只顯示部分商品：最新商品取清單開頭六筆，特惠商品取最後六筆。
+// 首頁顯示最新上架的部分商品；優惠區只顯示有設定折扣的商品。
 const latestCoffees = COFFEE_BEANS.slice(0, 6);
-const specialCoffees = COFFEE_BEANS.slice(-6);
+const specialCoffees = COFFEE_BEANS.filter(
+  (coffee) => coffee.discountPercent !== 100,
+);
 
 // 重用同一個商品區塊，讓首頁的最新商品與特惠商品維持一致的排版。
 function CoffeeSection({
   eyebrow,
   title,
-  description,
   coffees,
-  special = false,
 }: {
   eyebrow: string;
   title: string;
-  description: string;
   coffees: typeof COFFEE_BEANS;
-  special?: boolean;
 }) {
   return (
     <section className="py-10 sm:py-14">
-      <div className="mb-6 flex flex-col gap-2 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-6 sm:mb-8">
         <div>
           <p className="text-xs font-black tracking-[0.28em] text-[#3B2418]/60">
             {eyebrow}
@@ -40,21 +38,19 @@ function CoffeeSection({
             {title}
           </h2>
         </div>
-        <p className="max-w-xl text-sm leading-6 text-[#3B2418]/70">
-          {description}
-        </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
-        {coffees.map((coffee, index) => (
-          <CoffeeCard
-            key={coffee.id}
-            coffee={coffee}
-            index={index}
-            special={special}
-          />
-        ))}
-      </div>
+      {coffees.length > 0 ? (
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+          {coffees.map((coffee, index) => (
+            <CoffeeCard key={coffee.id} coffee={coffee} index={index} />
+          ))}
+        </div>
+      ) : (
+        <p className="rounded-lg border border-[#3B2418]/15 px-5 py-10 text-center text-sm font-bold text-[#3B2418]/70">
+          目前沒有優惠商品，敬啟期待未來活動
+        </p>
+      )}
     </section>
   );
 }
@@ -83,15 +79,12 @@ function HomePage() {
           <CoffeeSection
             eyebrow="FRESHLY ROASTED"
             title="最新商品"
-            description="新鮮上架的風味選擇，探索每一款咖啡豆的產地與香氣。"
             coffees={latestCoffees}
           />
           <CoffeeSection
             eyebrow="SPECIAL OFFERS"
             title="特惠商品"
-            description="本區為示範優惠，精選咖啡豆享 9 折，加入購物車即可開始選購。"
             coffees={specialCoffees}
-            special
           />
         </div>
       </main>
